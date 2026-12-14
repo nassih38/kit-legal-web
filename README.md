@@ -5,6 +5,8 @@ Gratuit, open source, sans inscription. Rien n'est envoyé : tout est généré 
 
 👉 **Essayer en ligne :** https://nassih38.github.io/kit-legal-web/
 
+🇬🇧 *English version of this README: [README.en.md](README.en.md). The generator interface and the cookie banner are available in English.*
+
 ---
 
 ## Pourquoi ce projet ?
@@ -19,7 +21,7 @@ Les solutions existantes sont souvent payantes, lourdes, en anglais, ou affichen
 |---|---|
 | **Mentions légales** | Page adaptée à votre statut : société, entreprise individuelle / micro-entreprise, association ou particulier. Les informations manquantes sont surlignées. |
 | **Politique de confidentialité** | Finalités, bases légales, durées de conservation, destinataires, transferts hors UE, cookies et droits des personnes, selon les services que vous cochez. |
-| **Bandeau cookies** | Un script léger (environ 12 Ko non minifié, aucune dépendance) avec « Tout refuser », « Personnaliser » et « Tout accepter » au même niveau. |
+| **Bandeau cookies** | Un script léger (environ 14 Ko non minifié, aucune dépendance) avec « Tout refuser », « Personnaliser » et « Tout accepter » au même niveau. |
 
 ### Le bandeau en détail
 
@@ -31,6 +33,7 @@ Les solutions existantes sont souvent payantes, lourdes, en anglais, ou affichen
 - En cas de retrait du consentement, les cookies concernés sont supprimés et la page est rechargée.
 - Les vidéos YouTube et cartes Google Maps bloquées affichent un encart « Autoriser et afficher ».
 - Accessible au clavier, compatible mode sombre.
+- Disponible en français et en anglais.
 
 ## Utilisation
 
@@ -96,6 +99,7 @@ document.addEventListener('kitconsent:change', (e) => console.log(e.detail.choix
 | `nomSite` | `"Ce site"` | Nom affiché dans le bandeau |
 | `politiqueUrl` | aucun | Lien « En savoir plus » |
 | `couleur` | `#1f3fbf` | Couleur des boutons |
+| `langue` | `"fr"` | Langue des textes du bandeau : `"fr"` ou `"en"` |
 | `categories` | `[]` | Catégories soumises au consentement (`id`, `nom`, `description`, `cookies`) |
 | `dureeJours` | `182` | Durée de conservation du choix |
 | `boutonFlottant` | `true` | Affiche le bouton « Cookies » |

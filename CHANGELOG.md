@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.1.0 — 2026-12-14
+
+- Interface du générateur disponible en anglais : bouton FR / EN, langue du navigateur détectée automatiquement, `#en` ou `#fr` dans l'adresse pour forcer une langue.
+- Bandeau cookies disponible en anglais : nouvelle option `langue: 'en'` dans `KitConsentConfig`, et choix « Langue du bandeau » dans le générateur.
+- Les mentions légales et la politique de confidentialité restent générées en français.
+- README en anglais (`README.en.md`).
+- Correction : la ligne de séparation ne traverse plus les titres de section.
+
 ## 1.0.0 — 2026-12-14
 
 Première version.

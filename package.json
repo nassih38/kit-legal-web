@@ -1,6 +1,6 @@
 {
   "name": "kit-legal-web",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Mentions légales, politique de confidentialité et bandeau cookies conformes aux règles françaises (LCEN, RGPD, CNIL). Sans dépendance.",
   "main": "kit-consent.js",
   "files": ["kit-consent.js", "index.html", "README.md", "LICENSE"],

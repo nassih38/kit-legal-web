@@ -18,7 +18,12 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--fond);color:var(--encre);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   a{color:var(--accent)}
-  header.top{max-width:1240px;margin:0 auto;padding:32px 20px 8px}
+  header.top{max-width:1240px;margin:0 auto;padding:32px 20px 8px;position:relative}
+  .langues{position:absolute;top:20px;right:20px;display:flex;border:1px solid var(--ligne);border-radius:999px;overflow:hidden}
+  .langues button{background:transparent;color:var(--doux);border:0;border-radius:0;padding:6px 12px;font-size:13px}
+  .langues button[aria-pressed=true]{background:var(--accent);color:#fff}
+  .note-langue{margin-top:12px!important;font-size:14px;color:var(--alerte)!important;background:var(--alerte-fond);border-radius:8px;padding:8px 12px;max-width:none!important}
+  @media (max-width:520px){header.top{padding-top:64px}}
   header.top h1{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
   header.top p{margin:0;color:var(--doux);max-width:720px}
   .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -28,8 +33,10 @@
   .carte{background:var(--carte);border:1px solid var(--ligne);border-radius:var(--rayon);padding:18px 20px}
   fieldset{border:0;margin:0 0 6px;padding:0}
   legend{font-weight:700;font-size:16px;padding:0;margin:0 0 10px}
-  .bloc{box-shadow:0 -1px 0 var(--ligne);padding-top:16px;margin-top:16px}
-  .bloc:first-of-type{box-shadow:none;padding-top:0;margin-top:0}
+  .bloc{border-top:1px solid var(--ligne);padding-top:16px;margin-top:16px}
+  .bloc:first-of-type{border-top:0;padding-top:0;margin-top:0}
+  fieldset > legend{float:left;width:100%}
+  fieldset > legend + *{clear:both}
   label.champ{display:block;margin:0 0 10px}
   label.champ span{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
   label.champ small{display:block;color:var(--doux);font-size:12.5px;margin-top:3px}
@@ -76,6 +83,10 @@
 <body>
 
 <header class="top">
+  <div class="langues" role="group" aria-label="Langue / Language">
+    <button type="button" data-langue="fr" lang="fr">FR</button>
+    <button type="button" data-langue="en" lang="en">EN</button>
+  </div>
   <h1>Kit Légal Web</h1>
   <p>Mentions légales, politique de confidentialité et bandeau cookies pour votre site, en quelques minutes. Remplissez le formulaire, copiez le résultat, c'est prêt.</p>
   <div class="badges">
@@ -83,6 +94,7 @@
     <span class="badge">Rien n'est envoyé : tout reste dans votre navigateur</span>
     <span class="badge">Bandeau pensé pour les règles CNIL</span>
   </div>
+  <p class="note-langue" data-seulement="en" hidden lang="en">The legal documents are generated in French, for websites aimed at French visitors. The cookie banner is available in French and English.</p>
 </header>
 
 <main>
@@ -204,6 +216,12 @@
         <label class="champ"><span>Lien de la page de confidentialité</span><input type="text" name="politique_url" placeholder="/politique-de-confidentialite.html"></label>
         <label class="champ"><span>Couleur du bandeau</span><input type="text" name="couleur" placeholder="#1f3fbf"></label>
       </div>
+      <label class="champ"><span>Langue du bandeau</span>
+        <select name="bandeau_langue">
+          <option value="fr" lang="fr">Français</option>
+          <option value="en" lang="en">English</option>
+        </select>
+      </label>
     </fieldset>
 
     <div class="boutons bloc">
@@ -285,7 +303,46 @@
   var CATS = (cfg.categories || []).filter(function (c) { return c && c.id; });
   var COULEUR = cfg.couleur || '#1f3fbf';
   var POLITIQUE = cfg.politiqueUrl || '';
-  var SITE = cfg.nomSite || 'Ce site';
+
+  // Textes par défaut, en français ou en anglais (option « langue »)
+  var TEXTES = {
+    fr: {
+      site: 'Ce site',
+      titre: 'Vos choix sur les cookies',
+      texte: ' utilise des cookies et traceurs pour les finalités ci-dessous. Vous pouvez tout accepter, tout refuser ou choisir au cas par cas, et changer d’avis à tout moment.',
+      plus: 'En savoir plus',
+      refuser: 'Tout refuser',
+      accepter: 'Tout accepter',
+      personnaliser: 'Personnaliser',
+      titreDetail: 'Personnaliser mes choix',
+      necessaires: 'Fonctionnement du site',
+      necessairesDesc: 'Indispensables (mémorisation de vos choix, sécurité). Ils ne nécessitent pas votre consentement.',
+      enregistrer: 'Enregistrer mes choix',
+      masque: 'Ce contenu est fourni par un service tiers ({nom}) qui peut déposer des cookies.',
+      autoriser: 'Autoriser et afficher',
+      bouton: 'Cookies',
+      boutonAria: 'Gérer mes choix sur les cookies'
+    },
+    en: {
+      site: 'This website',
+      titre: 'Your cookie choices',
+      texte: ' uses cookies and trackers for the purposes below. You can accept all, reject all or choose case by case, and change your mind at any time.',
+      plus: 'Learn more',
+      refuser: 'Reject all',
+      accepter: 'Accept all',
+      personnaliser: 'Customize',
+      titreDetail: 'Customize my choices',
+      necessaires: 'Essential',
+      necessairesDesc: 'Required for the site to work (remembering your choices, security). They do not need your consent.',
+      enregistrer: 'Save my choices',
+      masque: 'This content is provided by a third-party service ({nom}) that may set cookies.',
+      autoriser: 'Allow and show',
+      bouton: 'Cookies',
+      boutonAria: 'Manage my cookie choices'
+    }
+  };
+  var T = TEXTES[cfg.langue] || TEXTES.fr;
+  var SITE = cfg.nomSite || T.site;
 
   var etat = null;      // { date, v, choix: { id: bool } }
   var racine = null;    // élément du bandeau
@@ -366,8 +423,8 @@
     var m = d.createElement('div');
     m.setAttribute('data-kc-masque', cat);
     m.className = 'kc-masque';
-    m.innerHTML = '<p>Ce contenu est fourni par un service tiers (' + esc(c ? c.nom : cat) +
-      ') qui peut déposer des cookies.</p><button type="button" class="kc-btn">Autoriser et afficher</button>';
+    m.innerHTML = '<p>' + esc(T.masque).replace('{nom}', esc(c ? c.nom : cat)) +
+      '</p><button type="button" class="kc-btn">' + esc(T.autoriser) + '</button>';
     m.querySelector('button').addEventListener('click', function () {
       var choix = copieChoix();
       choix[cat] = true;
@@ -443,7 +500,7 @@
   }
 
   function lienPolitique() {
-    return POLITIQUE ? ' <a href="' + esc(POLITIQUE) + '">En savoir plus</a>' : '';
+    return POLITIQUE ? ' <a href="' + esc(POLITIQUE) + '">' + esc(T.plus) + '</a>' : '';
   }
 
   function ouvrir(detail) {
@@ -458,32 +515,31 @@
 
     if (!detail) {
       racine.innerHTML =
-        '<h2 id="kc-titre">' + esc(cfg.titre || 'Vos choix sur les cookies') + '</h2>' +
-        '<p>' + esc(cfg.texte || (SITE + ' utilise des cookies et traceurs pour les finalités ci-dessous. ' +
-          'Vous pouvez tout accepter, tout refuser ou choisir au cas par cas, et changer d’avis à tout moment.')) +
+        '<h2 id="kc-titre">' + esc(cfg.titre || T.titre) + '</h2>' +
+        '<p>' + esc(cfg.texte || (SITE + T.texte)) +
         lienPolitique() + '</p>' +
         '<p><small>' + CATS.map(function (c) { return esc(c.nom); }).join(' · ') + '</small></p>' +
         '<div class="kc-actions">' +
-        '<button type="button" class="kc-btn" data-kc="refuser">Tout refuser</button>' +
-        '<button type="button" class="kc-btn kc-sec" data-kc="detail">Personnaliser</button>' +
-        '<button type="button" class="kc-btn" data-kc="accepter">Tout accepter</button>' +
+        '<button type="button" class="kc-btn" data-kc="refuser">' + esc(T.refuser) + '</button>' +
+        '<button type="button" class="kc-btn kc-sec" data-kc="detail">' + esc(T.personnaliser) + '</button>' +
+        '<button type="button" class="kc-btn" data-kc="accepter">' + esc(T.accepter) + '</button>' +
         '</div>';
     } else {
       var choix = copieChoix();
       racine.innerHTML =
-        '<h2 id="kc-titre">Personnaliser mes choix</h2>' +
+        '<h2 id="kc-titre">' + esc(T.titreDetail) + '</h2>' +
         '<div class="kc-cat"><input type="checkbox" checked disabled id="kc-c-necessaires">' +
-        '<label for="kc-c-necessaires"><strong>Fonctionnement du site</strong>' +
-        '<small>Indispensables (mémorisation de vos choix, sécurité). Ils ne nécessitent pas votre consentement.</small></label></div>' +
+        '<label for="kc-c-necessaires"><strong>' + esc(T.necessaires) + '</strong>' +
+        '<small>' + esc(T.necessairesDesc) + '</small></label></div>' +
         CATS.map(function (c) {
           return '<div class="kc-cat"><input type="checkbox" id="kc-c-' + esc(c.id) + '" data-cat="' + esc(c.id) + '"' +
             (choix[c.id] ? ' checked' : '') + '><label for="kc-c-' + esc(c.id) + '"><strong>' + esc(c.nom) + '</strong>' +
             '<small>' + esc(c.description || '') + '</small></label></div>';
         }).join('') +
         '<div class="kc-actions">' +
-        '<button type="button" class="kc-btn" data-kc="refuser">Tout refuser</button>' +
-        '<button type="button" class="kc-btn kc-sec" data-kc="enregistrer">Enregistrer mes choix</button>' +
-        '<button type="button" class="kc-btn" data-kc="accepter">Tout accepter</button>' +
+        '<button type="button" class="kc-btn" data-kc="refuser">' + esc(T.refuser) + '</button>' +
+        '<button type="button" class="kc-btn kc-sec" data-kc="enregistrer">' + esc(T.enregistrer) + '</button>' +
+        '<button type="button" class="kc-btn" data-kc="accepter">' + esc(T.accepter) + '</button>' +
         '</div>';
     }
 
@@ -523,8 +579,8 @@
       bouton = d.createElement('button');
       bouton.type = 'button';
       bouton.className = 'kc-flottant';
-      bouton.textContent = cfg.texteBouton || 'Cookies';
-      bouton.setAttribute('aria-label', 'Gérer mes choix sur les cookies');
+      bouton.textContent = cfg.texteBouton || T.bouton;
+      bouton.setAttribute('aria-label', T.boutonAria);
       bouton.addEventListener('click', function () { ouvrir(true); });
       d.body.appendChild(bouton);
     }
@@ -558,7 +614,7 @@
       etat = null;
       w.location.reload();
     },
-    version: '1.0.0'
+    version: '1.1.0'
   };
 
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', demarrer);
@@ -589,7 +645,7 @@
       balise: '<!-- Google Analytics -->\n<script type="text/plain" data-consent="mesure-audience" async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"><\/script>\n<script type="text/plain" data-consent="mesure-audience">\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag(\'js\', new Date());\n  gtag(\'config\', \'G-XXXXXXXXXX\');\n<\/script>' },
     s_matomo: { nom: 'Matomo', cat: 'mesure-audience', fournisseur: 'Matomo (outil de statistiques)', horsUE: false, cookies: ['_pk_'],
       balise: '<!-- Matomo -->\n<script type="text/plain" data-consent="mesure-audience">\n  var _paq = window._paq = window._paq || [];\n  _paq.push([\'trackPageView\']);\n  _paq.push([\'enableLinkTracking\']);\n  (function() {\n    var u = \'https://VOTRE-MATOMO.EXEMPLE/\';\n    _paq.push([\'setTrackerUrl\', u + \'matomo.php\']);\n    _paq.push([\'setSiteId\', \'1\']);\n    var g = document.createElement(\'script\');\n    g.async = true; g.src = u + \'matomo.js\';\n    document.head.appendChild(g);\n  })();\n<\/script>' },
-    s_meta: { nom: 'Pixel Meta (Facebook)', cat: 'publicite', fournisseur: 'Meta', horsUE: true, cookies: ['_fbp', '_fbc'],
+    s_meta: { nom: 'Pixel Meta (Facebook)', nomEn: 'Meta Pixel (Facebook)', cat: 'publicite', fournisseur: 'Meta', horsUE: true, cookies: ['_fbp', '_fbc'],
       balise: '<!-- Pixel Meta -->\n<script type="text/plain" data-consent="publicite">\n  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?\n  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;\n  n.push=n;n.loaded=!0;n.version=\'2.0\';n.queue=[];t=b.createElement(e);t.async=!0;\n  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,\n  document,\'script\',\'https://connect.facebook.net/fr_FR/fbevents.js\');\n  fbq(\'init\', \'VOTRE_ID_PIXEL\');\n  fbq(\'track\', \'PageView\');\n<\/script>' },
     s_gads: { nom: 'Google Ads', cat: 'publicite', fournisseur: 'Google', horsUE: true, cookies: ['_gcl'],
       balise: '<!-- Google Ads -->\n<script type="text/plain" data-consent="publicite" async src="https://www.googletagmanager.com/gtag/js?id=AW-XXXXXXXXX"><\/script>\n<script type="text/plain" data-consent="publicite">\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag(\'js\', new Date());\n  gtag(\'config\', \'AW-XXXXXXXXX\');\n<\/script>' },
@@ -611,6 +667,177 @@
   var CLE = 'kit-legal-web-formulaire';
   var form = document.getElementById('f');
   var LIB = document.getElementById('kit-lib-source').textContent;
+
+  /* ================= Langue de l'interface ================= */
+  // Le français est la langue de référence (écrite dans le HTML).
+  // Ce dictionnaire donne la traduction anglaise de chaque texte, clé = texte français exact.
+  // Les documents générés (mentions, confidentialité) restent en français.
+
+  var EN = {
+    'Mentions légales, politique de confidentialité et bandeau cookies pour votre site, en quelques minutes. Remplissez le formulaire, copiez le résultat, c’est prêt.': 'Legal notice, privacy policy and cookie banner for your website, in a few minutes. Fill in the form, copy the result, done.',
+    'Mentions légales, politique de confidentialité et bandeau cookies pour votre site, en quelques minutes. Remplissez le formulaire, copiez le résultat, c\'est prêt.': 'Legal notice, privacy policy and cookie banner for your website, in a few minutes. Fill in the form, copy the result, done.',
+    'Gratuit et open source': 'Free and open source',
+    'Rien n\'est envoyé : tout reste dans votre navigateur': 'Nothing is sent: everything stays in your browser',
+    'Bandeau pensé pour les règles CNIL': 'Banner designed for the French CNIL rules',
+    '1. Le site': '1. The website',
+    'Nom du site': 'Website name',
+    'Adresse du site': 'Website address',
+    '2. Qui édite le site ?': '2. Who publishes the website?',
+    'Statut': 'Legal status',
+    'Société (SAS, SARL, EURL…)': 'Company (SAS, SARL, EURL…)',
+    'Entreprise individuelle / micro-entreprise': 'Sole trader / micro-entreprise',
+    'Particulier (site non professionnel)': 'Private individual (non-professional site)',
+    'Dénomination sociale': 'Company name',
+    'Forme juridique': 'Legal form',
+    'Capital social (€)': 'Share capital (€)',
+    'Immatriculation': 'Registration (RCS)',
+    'Adresse du siège social': 'Registered office address',
+    'N° de TVA intracommunautaire': 'EU VAT number',
+    'Nom et prénom': 'Full name',
+    'Nom commercial (facultatif)': 'Trade name (optional)',
+    'SIREN ou SIRET': 'SIREN or SIRET number',
+    'Immatriculation (facultatif)': 'Registration (optional)',
+    'Adresse professionnelle': 'Business address',
+    'Une adresse de domiciliation évite d\'afficher votre adresse personnelle.': 'A business domiciliation address avoids publishing your home address.',
+    'Nom de l\'association': 'Association name',
+    'Adresse du siège': 'Head office address',
+    'N° RNA': 'RNA number',
+    'SIREN (facultatif)': 'SIREN (optional)',
+    'Nom ou pseudonyme': 'Name or pseudonym',
+    'Un éditeur non professionnel peut rester anonyme s\'il a transmis son identité à son hébergeur.': 'A non-professional publisher may stay anonymous if they have given their identity to their hosting provider.',
+    'E-mail de contact': 'Contact email',
+    'Téléphone': 'Phone',
+    'Directeur ou directrice de la publication': 'Publication director',
+    'E-mail pour vous contacter (facultatif)': 'Contact email (optional)',
+    'Activité réglementée, vente aux particuliers…': 'Regulated profession, selling to consumers…',
+    'Médiateur de la consommation': 'Consumer mediator',
+    'Obligatoire si vous vendez à des particuliers.': 'Required if you sell to consumers.',
+    'Autres mentions': 'Other information',
+    '3. L\'hébergeur': '3. Hosting provider',
+    'Hébergeur': 'Hosting provider',
+    'Autre (saisir ci-dessous)': 'Other (enter below)',
+    'Coordonnées pré-remplies à titre indicatif : vérifiez-les dans les mentions légales de votre hébergeur.': 'Pre-filled details are indicative: check them against your hosting provider’s legal notice.',
+    'Nom ou raison sociale': 'Name or company name',
+    'Adresse': 'Address',
+    '4. Données et services utilisés': '4. Data and services used',
+    'Le site collecte des données via…': 'The website collects data through…',
+    'un formulaire de contact': 'a contact form',
+    'une newsletter': 'a newsletter',
+    'des comptes clients': 'customer accounts',
+    'des commandes en ligne': 'online orders',
+    'Services tiers intégrés': 'Embedded third-party services',
+    'Pixel Meta (Facebook)': 'Meta Pixel (Facebook)',
+    'Vidéos YouTube': 'YouTube videos',
+    'Par prudence, tous ces services sont soumis au consentement. Matomo peut en être exempté s\'il est configuré selon les conditions de la CNIL.': 'To be safe, all these services require consent. Matomo can be exempt if it is configured according to the CNIL’s conditions.',
+    'E-mail pour les demandes RGPD': 'Email for GDPR requests',
+    'Délégué à la protection des données (facultatif)': 'Data protection officer (optional)',
+    'Lien de la page de confidentialité': 'Privacy policy page link',
+    'Couleur du bandeau': 'Banner color',
+    'Langue du bandeau': 'Banner language',
+    'Remplir un exemple': 'Fill in an example',
+    'Tout effacer': 'Clear all',
+    'Mentions légales': 'Legal notice',
+    'Confidentialité': 'Privacy',
+    'Bandeau cookies': 'Cookie banner',
+    'Copier le HTML': 'Copy HTML',
+    'Télécharger la page': 'Download page',
+    'Aucun service tiers coché : votre site n\'a besoin d\'aucun bandeau. Les cookies strictement nécessaires au fonctionnement ne demandent pas de consentement.': 'No third-party service selected: your site does not need a banner. Strictly necessary cookies do not require consent.',
+    'Revoir le bandeau': 'Show the banner again',
+    '1. Collez ce code juste avant': '1. Paste this code just before',
+    'sur toutes les pages': 'on every page',
+    'Copier le code': 'Copy code',
+    '2. Remplacez vos balises de services par ces versions bloquées': '2. Replace your service tags with these blocked versions',
+    'Elles ne se chargent qu\'une fois le consentement donné. Remplacez les identifiants en majuscules par les vôtres.': 'They only load once consent is given. Replace the uppercase IDs with your own.',
+    'Copier les balises': 'Copy tags',
+    'Ajoutez aussi un lien « Gérer les cookies » dans votre pied de page :': 'Also add a “Manage cookies” link to your footer:',
+    '<a href="#" data-kc-ouvrir>Gérer les cookies</a>': '<a href="#" data-kc-ouvrir>Manage cookies</a>',
+    'Important :': 'Important:',
+    'Kit Légal Web est une aide à la rédaction, pas un conseil juridique. Relisez les textes générés et adaptez-les à votre situation, surtout pour une activité réglementée ou un site e-commerce (les conditions générales de vente ne sont pas incluses).': 'Kit Légal Web is a drafting aid, not legal advice. Proofread the generated texts and adapt them to your situation, especially for a regulated profession or an e-commerce site (terms of sale are not included).',
+    'Projet open source sous licence MIT. Suggestions et corrections bienvenues sur': 'Open source project under the MIT license. Suggestions and fixes welcome on',
+    // attributs
+    'Résultat': 'Result',
+    'Aperçu du bandeau': 'Banner preview',
+    'Adresse de domiciliation ou personnelle': 'Domiciliation or home address',
+    'RCS ou RNE, ville': 'RCS or RNE, city',
+    'Laisser vide si non assujetti à la TVA': 'Leave empty if not subject to VAT',
+    'Souvent le gérant ou le président': 'Usually the manager or president',
+    'Nom et site web du médiateur': 'Mediator’s name and website',
+    'Profession réglementée : ordre ou organisme d\'inscription, titre professionnel, règles applicables…': 'Regulated profession: professional body, title, applicable rules…',
+    'Par défaut : l\'e-mail de contact': 'Defaults to the contact email',
+    'Nom et e-mail du DPO': 'DPO’s name and email',
+    // textes dynamiques
+    'Toutes les informations obligatoires sont renseignées.': 'All required information is filled in.',
+    'Copié !': 'Copied!',
+    'Copie impossible : sélectionnez le texte à la main.': 'Copy failed: select the text manually.',
+    'Téléchargement lancé': 'Download started',
+    'nom du site': 'website name',
+    'dénomination sociale': 'company name',
+    'forme juridique': 'legal form',
+    'capital social': 'share capital',
+    'adresse du siège': 'head office address',
+    'immatriculation (RCS)': 'registration (RCS)',
+    'n° de TVA intracommunautaire': 'EU VAT number',
+    'nom et prénom': 'full name',
+    'adresse': 'address',
+    'SIREN ou SIRET': 'SIREN or SIRET number',
+    'nom de l\'association': 'association name',
+    'n° RNA': 'RNA number',
+    'nom ou pseudonyme': 'name or pseudonym',
+    'e-mail de contact': 'contact email',
+    'téléphone': 'phone',
+    'directeur de la publication': 'publication director',
+    'nom de l\'hébergeur': 'hosting provider’s name',
+    'adresse de l\'hébergeur': 'hosting provider’s address',
+    'téléphone de l\'hébergeur': 'hosting provider’s phone',
+    'e-mail pour les demandes RGPD': 'email for GDPR requests'
+  };
+
+  var CLE_LANGUE = 'kit-legal-web-langue';
+  var LANGUE = 'fr';
+  function t(s) { return (LANGUE === 'en' && EN[s]) || s; }
+
+  // Mémorise les textes français de la page pour pouvoir basculer dans les deux sens.
+  var traduisibles = [];
+  (function collecter() {
+    var exclus = '#ap-mentions, #ap-confid, script, style, textarea, iframe';
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = w.nextNode())) {
+      var cle = n.nodeValue.trim();
+      if (!cle || !EN[cle] || (n.parentElement && n.parentElement.closest(exclus))) continue;
+      traduisibles.push({ noeud: n, fr: n.nodeValue, cle: cle });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('[placeholder], [aria-label], [title]'), function (el) {
+      ['placeholder', 'aria-label', 'title'].forEach(function (attr) {
+        var v = el.getAttribute(attr);
+        if (v && EN[v]) traduisibles.push({ el: el, attr: attr, fr: v });
+      });
+    });
+  })();
+
+  var TITRE_FR = document.title;
+
+  function choisirLangue(l, sansRendu) {
+    LANGUE = l === 'en' ? 'en' : 'fr';
+    traduisibles.forEach(function (x) {
+      if (x.noeud) x.noeud.nodeValue = LANGUE === 'en' ? x.fr.replace(x.cle, EN[x.cle]) : x.fr;
+      else x.el.setAttribute(x.attr, LANGUE === 'en' ? EN[x.fr] : x.fr);
+    });
+    document.documentElement.lang = LANGUE;
+    document.title = LANGUE === 'en' ? 'Kit Légal Web — French legal notice, privacy policy and cookie banner generator' : TITRE_FR;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-seulement]'), function (el) {
+      el.hidden = el.getAttribute('data-seulement') !== LANGUE;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-langue]'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-langue') === LANGUE));
+    });
+    try { localStorage.setItem(CLE_LANGUE, LANGUE); } catch (e) { /* stockage indisponible */ }
+    if (!sansRendu) rendre();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-langue]'), function (b) {
+    b.addEventListener('click', function () { choisirLangue(b.getAttribute('data-langue')); });
+  });
 
   /* ================= Outils ================= */
 
@@ -856,20 +1083,36 @@
 
   /* ================= Bandeau ================= */
 
+  var CATEGORIES_EN = {
+    'mesure-audience': { nom: 'Analytics', description: 'Visit statistics to understand how the site is used and improve it.' },
+    'publicite': { nom: 'Advertising', description: 'Measuring ad campaigns and showing ads tailored to your interests.' },
+    'contenus-tiers': { nom: 'External content', description: 'Videos, maps and other content from third-party services, which may set their own cookies.' }
+  };
+
   function configBandeau(d) {
+    var en = d.bandeau_langue === 'en';
     var c = {
-      nomSite: nomSite(d) === 'ce site' ? 'Ce site' : nomSite(d),
+      langue: en ? 'en' : 'fr',
+      nomSite: nomSite(d) === 'ce site' ? (en ? 'This website' : 'Ce site') : nomSite(d),
       politiqueUrl: lienPolitique(d),
       couleur: /^#[0-9a-f]{3,8}$/i.test(val(d, 'couleur')) ? val(d, 'couleur') : '#1f3fbf',
       categories: categoriesChoisies(d).map(function (k) {
-        return { id: k.id, nom: k.nom, description: k.description, cookies: k.cookies };
+        if (!en) return { id: k.id, nom: k.nom, description: k.description, cookies: k.cookies };
+        return {
+          id: k.id,
+          nom: CATEGORIES_EN[k.id].nom,
+          description: CATEGORIES_EN[k.id].description + ' Services: ' + k.services.map(function (s) { return s.nomEn || s.nom; }).join(', ') + '.',
+          cookies: k.cookies
+        };
       })
     };
     return c;
   }
 
   function codeBandeau(d) {
-    return '<!-- Kit Légal Web : bandeau cookies (à placer juste avant </body>) -->\n' +
+    return (LANGUE === 'en'
+      ? '<!-- Kit Légal Web: cookie banner (place just before </body>) -->\n'
+      : '<!-- Kit Légal Web : bandeau cookies (à placer juste avant </body>) -->\n') +
       '<script>\nwindow.KitConsentConfig = ' + JSON.stringify(configBandeau(d), null, 2).replace(/<\//g, '<\\/') + ';\n<\/script>\n' +
       '<script>\n' + LIB.trim() + '\n<\/script>';
   }
@@ -884,9 +1127,10 @@
     var exempleVideo = d.s_youtube || d.s_maps
       ? '<div style="max-width:520px"><iframe data-consent="contenus-tiers" data-src="about:blank" style="width:100%;height:200px;border:0;background:#ddd" title="Contenu externe"></iframe></div>'
       : '';
-    return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:24px;color:#1b1b1f;background:#fafafa}' +
+    var intro = c.langue === 'en' ? 'Preview of the banner as it will appear on your site.' : 'Aperçu du bandeau tel qu’il apparaîtra sur votre site.';
+    return '<!DOCTYPE html><html lang="' + c.langue + '"><head><meta charset="utf-8"><style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:24px;color:#1b1b1f;background:#fafafa}' +
       'h1{font-size:22px;margin:0 0 6px}p{color:#555;margin:0 0 14px}</style></head><body>' +
-      '<h1>' + esc(c.nomSite) + '</h1><p>Aperçu du bandeau tel qu’il apparaîtra sur votre site.</p>' + exempleVideo +
+      '<h1>' + esc(c.nomSite) + '</h1><p>' + intro + '</p>' + exempleVideo +
       '<script>window.KitConsentConfig=' + JSON.stringify(c).replace(/<\//g, '<\\/') + ';<\/script><script>' + LIB + '<\/script></body></html>';
   }
 
@@ -926,10 +1170,13 @@
     document.getElementById('ap-confid').innerHTML = sorties.confid;
 
     var m = manquants(d);
+    var titreManque = LANGUE === 'en'
+      ? m.length + ' required field' + (m.length > 1 ? 's' : '') + ' missing</strong> (highlighted in yellow in the text):'
+      : m.length + ' information' + (m.length > 1 ? 's' : '') + ' à compléter</strong> (surlignées en jaune dans le texte) :';
     document.getElementById('verif').innerHTML = m.length
-      ? '<div class="manque"><strong>' + m.length + ' information' + (m.length > 1 ? 's' : '') + ' à compléter</strong> (surlignées en jaune dans le texte) :<ul>' +
-        m.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'
-      : '<div class="complet">Toutes les informations obligatoires sont renseignées.</div>';
+      ? '<div class="manque"><strong>' + titreManque + '<ul>' +
+        m.map(function (x) { return '<li>' + esc(t(x)) + '</li>'; }).join('') + '</ul></div>'
+      : '<div class="complet">' + t('Toutes les informations obligatoires sont renseignées.') + '</div>';
 
     var aBandeau = categoriesChoisies(d).length > 0;
     document.getElementById('bandeau-vide').hidden = aBandeau;
@@ -992,19 +1239,19 @@
       var ok = false;
       try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
       document.body.removeChild(t);
-      signaler(bouton, ok ? 'Copié !' : 'Copie impossible : sélectionnez le texte à la main.');
+      signaler(bouton, t(ok ? 'Copié !' : 'Copie impossible : sélectionnez le texte à la main.'));
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(texte).then(function () { signaler(bouton, 'Copié !'); }, secours);
+      navigator.clipboard.writeText(texte).then(function () { signaler(bouton, t('Copié !')); }, secours);
     } else secours();
   }
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-copier]');
     if (b) { copier(sorties[b.getAttribute('data-copier')], b); return; }
-    var t = e.target.closest('[data-telecharger]');
-    if (t) {
-      var k = t.getAttribute('data-telecharger');
+    var tb = e.target.closest('[data-telecharger]');
+    if (tb) {
+      var k = tb.getAttribute('data-telecharger');
       var titre = k === 'mentions' ? 'Mentions légales' : 'Politique de confidentialité';
       var nom = k === 'mentions' ? 'mentions-legales.html' : 'politique-de-confidentialite.html';
       var blob = new Blob([pageComplete(titre, sorties[k])], { type: 'text/html;charset=utf-8' });
@@ -1012,7 +1259,7 @@
       a.href = URL.createObjectURL(blob); a.download = nom;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-      signaler(t, 'Téléchargement lancé');
+      signaler(tb, t('Téléchargement lancé'));
     }
   });
 
@@ -1021,6 +1268,13 @@
   var sauvegarde = null;
   try { sauvegarde = JSON.parse(localStorage.getItem(CLE)); } catch (e) { sauvegarde = null; }
   if (sauvegarde) remplir(sauvegarde);
+
+  // Langue : #en ou #fr dans l'adresse, sinon dernier choix, sinon langue du navigateur.
+  var langueInitiale = null;
+  if (/^#(en|fr)$/.test(location.hash)) langueInitiale = location.hash.slice(1);
+  if (!langueInitiale) { try { langueInitiale = localStorage.getItem(CLE_LANGUE); } catch (e) { langueInitiale = null; } }
+  if (!langueInitiale) langueInitiale = /^fr\b/i.test(navigator.language || '') ? 'fr' : 'en';
+  choisirLangue(langueInitiale, true);
   rendre();
 })();
 </script>

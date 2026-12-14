@@ -13,7 +13,46 @@
   var CATS = (cfg.categories || []).filter(function (c) { return c && c.id; });
   var COULEUR = cfg.couleur || '#1f3fbf';
   var POLITIQUE = cfg.politiqueUrl || '';
-  var SITE = cfg.nomSite || 'Ce site';
+
+  // Textes par défaut, en français ou en anglais (option « langue »)
+  var TEXTES = {
+    fr: {
+      site: 'Ce site',
+      titre: 'Vos choix sur les cookies',
+      texte: ' utilise des cookies et traceurs pour les finalités ci-dessous. Vous pouvez tout accepter, tout refuser ou choisir au cas par cas, et changer d’avis à tout moment.',
+      plus: 'En savoir plus',
+      refuser: 'Tout refuser',
+      accepter: 'Tout accepter',
+      personnaliser: 'Personnaliser',
+      titreDetail: 'Personnaliser mes choix',
+      necessaires: 'Fonctionnement du site',
+      necessairesDesc: 'Indispensables (mémorisation de vos choix, sécurité). Ils ne nécessitent pas votre consentement.',
+      enregistrer: 'Enregistrer mes choix',
+      masque: 'Ce contenu est fourni par un service tiers ({nom}) qui peut déposer des cookies.',
+      autoriser: 'Autoriser et afficher',
+      bouton: 'Cookies',
+      boutonAria: 'Gérer mes choix sur les cookies'
+    },
+    en: {
+      site: 'This website',
+      titre: 'Your cookie choices',
+      texte: ' uses cookies and trackers for the purposes below. You can accept all, reject all or choose case by case, and change your mind at any time.',
+      plus: 'Learn more',
+      refuser: 'Reject all',
+      accepter: 'Accept all',
+      personnaliser: 'Customize',
+      titreDetail: 'Customize my choices',
+      necessaires: 'Essential',
+      necessairesDesc: 'Required for the site to work (remembering your choices, security). They do not need your consent.',
+      enregistrer: 'Save my choices',
+      masque: 'This content is provided by a third-party service ({nom}) that may set cookies.',
+      autoriser: 'Allow and show',
+      bouton: 'Cookies',
+      boutonAria: 'Manage my cookie choices'
+    }
+  };
+  var T = TEXTES[cfg.langue] || TEXTES.fr;
+  var SITE = cfg.nomSite || T.site;
 
   var etat = null;      // { date, v, choix: { id: bool } }
   var racine = null;    // élément du bandeau
@@ -94,8 +133,8 @@
     var m = d.createElement('div');
     m.setAttribute('data-kc-masque', cat);
     m.className = 'kc-masque';
-    m.innerHTML = '<p>Ce contenu est fourni par un service tiers (' + esc(c ? c.nom : cat) +
-      ') qui peut déposer des cookies.</p><button type="button" class="kc-btn">Autoriser et afficher</button>';
+    m.innerHTML = '<p>' + esc(T.masque).replace('{nom}', esc(c ? c.nom : cat)) +
+      '</p><button type="button" class="kc-btn">' + esc(T.autoriser) + '</button>';
     m.querySelector('button').addEventListener('click', function () {
       var choix = copieChoix();
       choix[cat] = true;
@@ -171,7 +210,7 @@
   }
 
   function lienPolitique() {
-    return POLITIQUE ? ' <a href="' + esc(POLITIQUE) + '">En savoir plus</a>' : '';
+    return POLITIQUE ? ' <a href="' + esc(POLITIQUE) + '">' + esc(T.plus) + '</a>' : '';
   }
 
   function ouvrir(detail) {
@@ -186,32 +225,31 @@
 
     if (!detail) {
       racine.innerHTML =
-        '<h2 id="kc-titre">' + esc(cfg.titre || 'Vos choix sur les cookies') + '</h2>' +
-        '<p>' + esc(cfg.texte || (SITE + ' utilise des cookies et traceurs pour les finalités ci-dessous. ' +
-          'Vous pouvez tout accepter, tout refuser ou choisir au cas par cas, et changer d’avis à tout moment.')) +
+        '<h2 id="kc-titre">' + esc(cfg.titre || T.titre) + '</h2>' +
+        '<p>' + esc(cfg.texte || (SITE + T.texte)) +
         lienPolitique() + '</p>' +
         '<p><small>' + CATS.map(function (c) { return esc(c.nom); }).join(' · ') + '</small></p>' +
         '<div class="kc-actions">' +
-        '<button type="button" class="kc-btn" data-kc="refuser">Tout refuser</button>' +
-        '<button type="button" class="kc-btn kc-sec" data-kc="detail">Personnaliser</button>' +
-        '<button type="button" class="kc-btn" data-kc="accepter">Tout accepter</button>' +
+        '<button type="button" class="kc-btn" data-kc="refuser">' + esc(T.refuser) + '</button>' +
+        '<button type="button" class="kc-btn kc-sec" data-kc="detail">' + esc(T.personnaliser) + '</button>' +
+        '<button type="button" class="kc-btn" data-kc="accepter">' + esc(T.accepter) + '</button>' +
         '</div>';
     } else {
       var choix = copieChoix();
       racine.innerHTML =
-        '<h2 id="kc-titre">Personnaliser mes choix</h2>' +
+        '<h2 id="kc-titre">' + esc(T.titreDetail) + '</h2>' +
         '<div class="kc-cat"><input type="checkbox" checked disabled id="kc-c-necessaires">' +
-        '<label for="kc-c-necessaires"><strong>Fonctionnement du site</strong>' +
-        '<small>Indispensables (mémorisation de vos choix, sécurité). Ils ne nécessitent pas votre consentement.</small></label></div>' +
+        '<label for="kc-c-necessaires"><strong>' + esc(T.necessaires) + '</strong>' +
+        '<small>' + esc(T.necessairesDesc) + '</small></label></div>' +
         CATS.map(function (c) {
           return '<div class="kc-cat"><input type="checkbox" id="kc-c-' + esc(c.id) + '" data-cat="' + esc(c.id) + '"' +
             (choix[c.id] ? ' checked' : '') + '><label for="kc-c-' + esc(c.id) + '"><strong>' + esc(c.nom) + '</strong>' +
             '<small>' + esc(c.description || '') + '</small></label></div>';
         }).join('') +
         '<div class="kc-actions">' +
-        '<button type="button" class="kc-btn" data-kc="refuser">Tout refuser</button>' +
-        '<button type="button" class="kc-btn kc-sec" data-kc="enregistrer">Enregistrer mes choix</button>' +
-        '<button type="button" class="kc-btn" data-kc="accepter">Tout accepter</button>' +
+        '<button type="button" class="kc-btn" data-kc="refuser">' + esc(T.refuser) + '</button>' +
+        '<button type="button" class="kc-btn kc-sec" data-kc="enregistrer">' + esc(T.enregistrer) + '</button>' +
+        '<button type="button" class="kc-btn" data-kc="accepter">' + esc(T.accepter) + '</button>' +
         '</div>';
     }
 
@@ -251,8 +289,8 @@
       bouton = d.createElement('button');
       bouton.type = 'button';
       bouton.className = 'kc-flottant';
-      bouton.textContent = cfg.texteBouton || 'Cookies';
-      bouton.setAttribute('aria-label', 'Gérer mes choix sur les cookies');
+      bouton.textContent = cfg.texteBouton || T.bouton;
+      bouton.setAttribute('aria-label', T.boutonAria);
       bouton.addEventListener('click', function () { ouvrir(true); });
       d.body.appendChild(bouton);
     }
@@ -286,7 +324,7 @@
       etat = null;
       w.location.reload();
     },
-    version: '1.0.0'
+    version: '1.1.0'
   };
 
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', demarrer);
