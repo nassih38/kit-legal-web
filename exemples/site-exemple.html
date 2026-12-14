@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemple d'intégration — Kit Légal Web</title>
+<style>
+  body{font:16px/1.6 system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;color:#1b1b1f}
+  iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px}
+  footer{margin-top:48px;padding-top:16px;border-top:1px solid #ddd;font-size:14px}
+  code{background:#f2f2f5;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+  <h1>Boulangerie Martin</h1>
+  <p>Cette page montre le bandeau en situation. Ouvrez la console : le script de statistiques ne se lance qu'après votre accord.</p>
+
+  <h2>Notre vidéo</h2>
+  <!-- La vidéo ne se charge qu'après acceptation des « Contenus externes » -->
+  <iframe data-consent="contenus-tiers" data-src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Vidéo de présentation" allowfullscreen></iframe>
+
+  <!-- Script de statistiques bloqué jusqu'au consentement « Mesure d'audience » -->
+  <script type="text/plain" data-consent="mesure-audience">
+    console.log('Statistiques chargées : consentement donné.');
+  </script>
+
+  <footer>
+    <a href="mentions-legales.html">Mentions légales</a> ·
+    <a href="politique-de-confidentialite.html">Confidentialité</a> ·
+    <a href="#" data-kc-ouvrir>Gérer les cookies</a>
+  </footer>
+
+  <script>
+    window.KitConsentConfig = {
+      nomSite: 'Boulangerie Martin',
+      politiqueUrl: 'politique-de-confidentialite.html',
+      couleur: '#8a3b12',
+      categories: [
+        { id: 'mesure-audience', nom: "Mesure d'audience", description: 'Statistiques de fréquentation. Services : Google Analytics.', cookies: ['_ga', '_gid', '_gat'] },
+        { id: 'contenus-tiers', nom: 'Contenus externes', description: 'Vidéos YouTube, qui peuvent déposer leurs propres cookies.' }
+      ]
+    };
+  </script>
+  <script src="../kit-consent.js"></script>
+</body>
+</html>
