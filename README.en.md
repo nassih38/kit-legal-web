@@ -5,6 +5,8 @@ Free, open source, no sign-up. Nothing is sent anywhere: everything is generated
 
 👉 **Try it online:** https://nassih38.github.io/kit-legal-web/#en
 
+[![npm](https://img.shields.io/npm/v/kit-legal-web)](https://www.npmjs.com/package/kit-legal-web) [![size](https://img.shields.io/bundlephobia/minzip/kit-legal-web)](https://bundlephobia.com/package/kit-legal-web) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 🇫🇷 *Version française : [README.md](README.md).*
 
 ---
@@ -21,7 +23,7 @@ Existing tools are often paid, heavy, English-only for the legal side, or nudge 
 |---|---|
 | **Legal notice** (*mentions légales*) | A page adapted to your status: company, sole trader / micro-entreprise, association or private individual. Missing mandatory information is highlighted. |
 | **Privacy policy** | Purposes, legal bases, retention periods, recipients, transfers outside the EU, cookies and data subject rights, based on the services you tick. |
-| **Cookie banner** | A lightweight script (about 14 KB unminified, no dependencies) with "Reject all", "Customize" and "Accept all" at the same level, in French or English. |
+| **Cookie banner** | A lightweight script (about 4 KB minified and gzipped, no dependencies) with "Reject all", "Customize" and "Accept all" at the same level, in French or English. |
 
 The generator interface is available in French and English. The legal notice and privacy policy are generated **in French**, since they are meant for websites aimed at French visitors.
 
@@ -61,6 +63,35 @@ window.KitConsentConfig = {
 <script src="kit-consent.js"></script>
 ```
 
+#### With npm (React, Vue, Svelte, Astro, Next.js…)
+
+```bash
+npm install kit-legal-web
+```
+
+```js
+import KitConsent from 'kit-legal-web';
+
+KitConsent.init({
+  langue: 'en',
+  nomSite: 'My Bakery',
+  politiqueUrl: '/privacy',
+  categories: [
+    { id: 'mesure-audience', nom: 'Analytics', cookies: ['_ga', '_gid'] }
+  ]
+});
+```
+
+TypeScript types are included. During server-side rendering (Next.js, Nuxt…), the import does nothing and does not crash: the banner starts in the browser.
+
+#### From a CDN
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/kit-legal-web@1/kit-consent.min.js"></script>
+```
+
+Put the `window.KitConsentConfig` configuration just before it, as in the example above. You can also copy `kit-consent.min.js` (4 KB gzipped) to your own server, which is best for your visitors' privacy.
+
 ### 3. Block third-party services until consent
 
 Add `type="text/plain"` and `data-consent="<category>"` to your scripts:
@@ -86,6 +117,7 @@ And add a link to your footer:
 ### JavaScript API
 
 ```js
+KitConsent.init({ … });                  // starts the banner (npm install)
 KitConsent.ouvrir();                     // reopens the choice panel
 KitConsent.choix();                      // { "mesure-audience": true, … } or null
 KitConsent.accepte('mesure-audience');   // true / false
@@ -110,15 +142,17 @@ document.addEventListener('kitconsent:change', (e) => console.log(e.detail.choix
 
 ## Development
 
-No dependencies. You only need Node.js to assemble the page.
+The kit has no dependencies. To work on it, you need Node.js:
 
 ```bash
+npm install     # installs terser, for the minified version
 node build.js
 ```
 
 - `src/kit-consent.js`: the banner (ES5, works in old browsers)
 - `src/app.html`: the generator
-- `build.js`: inserts the banner into the generator and outputs `index.html` and `kit-consent.js` at the root
+- `build.js`: inserts the banner into the generator and outputs `index.html`, `kit-consent.js` and `kit-consent.min.js` at the root
+- `kit-consent.d.ts`: TypeScript types
 
 ## Limits
 

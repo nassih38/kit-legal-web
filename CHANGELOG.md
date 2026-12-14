@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.2.0 — 2026-12-14
+
+- Disponible sur npm : `npm install kit-legal-web`, puis `import KitConsent from 'kit-legal-web'`.
+- Nouvelle fonction `KitConsent.init(config)` pour démarrer le bandeau depuis un import, sans variable globale. Un second appel remplace la configuration.
+- Types TypeScript inclus (`kit-consent.d.ts`).
+- Version minifiée `kit-consent.min.js` (environ 4 Ko compressé), aussi servie par jsDelivr et unpkg.
+- Compatible avec le rendu côté serveur (Next.js, Nuxt…) : l'import ne plante plus hors du navigateur.
+- Aucun changement pour les sites qui utilisent déjà `window.KitConsentConfig` et une balise script.
+
 ## 1.1.0 — 2026-12-14
 
 - Interface du générateur disponible en anglais : bouton FR / EN, langue du navigateur détectée automatiquement, `#en` ou `#fr` dans l'adresse pour forcer une langue.

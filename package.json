@@ -1,13 +1,58 @@
 {
   "name": "kit-legal-web",
-  "version": "1.1.0",
-  "description": "Mentions légales, politique de confidentialité et bandeau cookies conformes aux règles françaises (LCEN, RGPD, CNIL). Sans dépendance.",
+  "version": "1.2.0",
+  "description": "Bandeau cookies conforme CNIL (RGPD), léger et sans dépendance, plus un générateur de mentions légales et de politique de confidentialité pour les sites français.",
   "main": "kit-consent.js",
-  "files": ["kit-consent.js", "index.html", "README.md", "LICENSE"],
+  "types": "kit-consent.d.ts",
+  "unpkg": "kit-consent.min.js",
+  "jsdelivr": "kit-consent.min.js",
+  "exports": {
+    ".": {
+      "types": "./kit-consent.d.ts",
+      "default": "./kit-consent.js"
+    },
+    "./min": "./kit-consent.min.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "kit-consent.js",
+    "kit-consent.min.js",
+    "kit-consent.d.ts",
+    "README.md",
+    "README.en.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": true,
   "scripts": {
     "build": "node build.js"
   },
-  "keywords": ["rgpd", "cookies", "cnil", "consentement", "mentions-legales", "lcen", "gdpr", "cookie-banner", "francais"],
+  "keywords": [
+    "rgpd",
+    "gdpr",
+    "cookies",
+    "cookie-banner",
+    "cookie-consent",
+    "consent",
+    "cnil",
+    "mentions-legales",
+    "lcen",
+    "privacy",
+    "france",
+    "vanilla-js",
+    "no-dependencies"
+  ],
   "author": "Nassih",
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://nassih38.github.io/kit-legal-web/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nassih38/kit-legal-web.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nassih38/kit-legal-web/issues"
+  },
+  "devDependencies": {
+    "terser": "^5.36.0"
+  }
 }

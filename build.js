@@ -1,5 +1,6 @@
 // Assemble le générateur : insère le bandeau (src/kit-consent.js) dans la page (src/app.html).
-// Usage : node build.js  →  produit index.html et kit-consent.js à la racine.
+// Usage : node build.js  →  produit index.html, kit-consent.js et kit-consent.min.js à la racine.
+// La version minifiée demande terser (npm install, il est dans devDependencies).
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -20,3 +21,14 @@ if (!page.includes('/*__KIT_CONSENT__*/')) {
 fs.writeFileSync(path.join(racine, 'index.html'), page.replace('/*__KIT_CONSENT__*/', () => lib.trim()));
 fs.writeFileSync(path.join(racine, 'kit-consent.js'), lib);
 console.log('OK : index.html et kit-consent.js générés.');
+
+let terser;
+try { terser = require('terser'); } catch (e) {
+  console.warn('terser absent : kit-consent.min.js non régénéré (lancez npm install).');
+}
+if (terser) {
+  terser.minify(lib, { compress: true, mangle: true, format: { comments: /^!/ } }).then((r) => {
+    fs.writeFileSync(path.join(racine, 'kit-consent.min.js'), r.code + '\n');
+    console.log('OK : kit-consent.min.js généré (' + Buffer.byteLength(r.code) + ' octets).');
+  }).catch((e) => { console.error(e); process.exit(1); });
+}

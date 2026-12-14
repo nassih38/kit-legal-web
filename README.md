@@ -5,6 +5,8 @@ Gratuit, open source, sans inscription. Rien n'est envoyé : tout est généré 
 
 👉 **Essayer en ligne :** https://nassih38.github.io/kit-legal-web/
 
+[![npm](https://img.shields.io/npm/v/kit-legal-web)](https://www.npmjs.com/package/kit-legal-web) [![taille](https://img.shields.io/bundlephobia/minzip/kit-legal-web)](https://bundlephobia.com/package/kit-legal-web) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+
 🇬🇧 *English version of this README: [README.en.md](README.en.md). The generator interface and the cookie banner are available in English.*
 
 ---
@@ -21,7 +23,7 @@ Les solutions existantes sont souvent payantes, lourdes, en anglais, ou affichen
 |---|---|
 | **Mentions légales** | Page adaptée à votre statut : société, entreprise individuelle / micro-entreprise, association ou particulier. Les informations manquantes sont surlignées. |
 | **Politique de confidentialité** | Finalités, bases légales, durées de conservation, destinataires, transferts hors UE, cookies et droits des personnes, selon les services que vous cochez. |
-| **Bandeau cookies** | Un script léger (environ 14 Ko non minifié, aucune dépendance) avec « Tout refuser », « Personnaliser » et « Tout accepter » au même niveau. |
+| **Bandeau cookies** | Un script léger (environ 4 Ko minifié et compressé, aucune dépendance) avec « Tout refuser », « Personnaliser » et « Tout accepter » au même niveau. |
 
 ### Le bandeau en détail
 
@@ -59,6 +61,34 @@ window.KitConsentConfig = {
 <script src="kit-consent.js"></script>
 ```
 
+#### Avec npm (React, Vue, Svelte, Astro, Next.js…)
+
+```bash
+npm install kit-legal-web
+```
+
+```js
+import KitConsent from 'kit-legal-web';
+
+KitConsent.init({
+  nomSite: 'Boulangerie Martin',
+  politiqueUrl: '/politique-de-confidentialite',
+  categories: [
+    { id: 'mesure-audience', nom: "Mesure d'audience", cookies: ['_ga', '_gid'] }
+  ]
+});
+```
+
+Les types TypeScript sont inclus. Pendant un rendu côté serveur (Next.js, Nuxt…), l'import ne fait rien et ne plante pas : le bandeau démarre dans le navigateur.
+
+#### Depuis un CDN
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/kit-legal-web@1/kit-consent.min.js"></script>
+```
+
+La configuration `window.KitConsentConfig` se place juste avant, comme dans l'exemple ci-dessus. Vous pouvez aussi copier `kit-consent.min.js` (4 Ko compressé) sur votre propre serveur : c'est le plus sûr pour la vie privée de vos visiteurs.
+
 ### 3. Bloquer les services tiers jusqu'au consentement
 
 Ajoutez `type="text/plain"` et `data-consent="<catégorie>"` à vos scripts :
@@ -84,6 +114,7 @@ Et ajoutez un lien dans votre pied de page :
 ### API JavaScript
 
 ```js
+KitConsent.init({ … });                  // démarre le bandeau (installation npm)
 KitConsent.ouvrir();                     // rouvre le panneau de choix
 KitConsent.choix();                      // { "mesure-audience": true, … } ou null
 KitConsent.accepte('mesure-audience');   // true / false
@@ -108,15 +139,17 @@ document.addEventListener('kitconsent:change', (e) => console.log(e.detail.choix
 
 ## Développement
 
-Aucune dépendance. Il faut seulement Node.js pour assembler la page.
+Le kit n'a aucune dépendance. Pour le développer, il faut Node.js :
 
 ```bash
+npm install     # installe terser, pour la version minifiée
 node build.js
 ```
 
 - `src/kit-consent.js` : le bandeau (ES5, compatible avec les vieux navigateurs)
 - `src/app.html` : le générateur
-- `build.js` : insère le bandeau dans le générateur et produit `index.html` et `kit-consent.js` à la racine
+- `build.js` : insère le bandeau dans le générateur et produit `index.html`, `kit-consent.js` et `kit-consent.min.js` à la racine
+- `kit-consent.d.ts` : les types TypeScript
 
 Ouvrez ensuite `index.html` dans un navigateur. La page `exemples/site-exemple.html` montre une intégration complète.
 
