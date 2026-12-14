@@ -2,10 +2,10 @@
 
 ## 1.2.0 — 2026-12-14
 
-- Disponible sur npm : `npm install kit-legal-web`, puis `import KitConsent from 'kit-legal-web'`.
+- Installable avec npm directement depuis GitHub : `npm install github:nassih38/kit-legal-web#v1.2.0`, puis `import KitConsent from 'kit-legal-web'`.
 - Nouvelle fonction `KitConsent.init(config)` pour démarrer le bandeau depuis un import, sans variable globale. Un second appel remplace la configuration.
 - Types TypeScript inclus (`kit-consent.d.ts`).
-- Version minifiée `kit-consent.min.js` (environ 4 Ko compressé), aussi servie par jsDelivr et unpkg.
+- Version minifiée `kit-consent.min.js` (environ 4 Ko compressé), aussi servie par le CDN jsDelivr.
 - Compatible avec le rendu côté serveur (Next.js, Nuxt…) : l'import ne plante plus hors du navigateur.
 - Aucun changement pour les sites qui utilisent déjà `window.KitConsentConfig` et une balise script.
 

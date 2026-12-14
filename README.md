@@ -5,7 +5,7 @@ Gratuit, open source, sans inscription. Rien n'est envoyé : tout est généré 
 
 👉 **Essayer en ligne :** https://nassih38.github.io/kit-legal-web/
 
-[![npm](https://img.shields.io/npm/v/kit-legal-web)](https://www.npmjs.com/package/kit-legal-web) [![taille](https://img.shields.io/bundlephobia/minzip/kit-legal-web)](https://bundlephobia.com/package/kit-legal-web) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+[![version](https://img.shields.io/github/v/release/nassih38/kit-legal-web?label=version)](https://github.com/nassih38/kit-legal-web/releases) [![jsDelivr](https://data.jsdelivr.com/v1/package/gh/nassih38/kit-legal-web/badge)](https://www.jsdelivr.com/package/gh/nassih38/kit-legal-web) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 🇬🇧 *English version of this README: [README.en.md](README.en.md). The generator interface and the cookie banner are available in English.*
 
@@ -64,7 +64,7 @@ window.KitConsentConfig = {
 #### Avec npm (React, Vue, Svelte, Astro, Next.js…)
 
 ```bash
-npm install kit-legal-web
+npm install github:nassih38/kit-legal-web#v1.2.0
 ```
 
 ```js
@@ -84,7 +84,7 @@ Les types TypeScript sont inclus. Pendant un rendu côté serveur (Next.js, Nuxt
 #### Depuis un CDN
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/kit-legal-web@1/kit-consent.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/nassih38/kit-legal-web@1/kit-consent.min.js"></script>
 ```
 
 La configuration `window.KitConsentConfig` se place juste avant, comme dans l'exemple ci-dessus. Vous pouvez aussi copier `kit-consent.min.js` (4 Ko compressé) sur votre propre serveur : c'est le plus sûr pour la vie privée de vos visiteurs.
