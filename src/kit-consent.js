@@ -3,16 +3,42 @@
  * Léger, sans dépendance, pensé pour les recommandations de la CNIL.
  * Licence MIT — https://github.com/nassih38/kit-legal-web
  */
-(function (w, d) {
+(function (racineGlobale, fabrique) {
+  // Fonctionne avec une balise script, require() (CommonJS) et import (bundlers).
+  var api = fabrique(typeof window !== 'undefined' ? window : null);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (racineGlobale && api.dansNavigateur) racineGlobale.KitConsent = api;
+})(typeof window !== 'undefined' ? window : this, function (w) {
   'use strict';
 
+  var VERSION_LIB = '1.2.0';
+
+  // Rendu côté serveur (Next.js, Nuxt…) : pas de navigateur, on renvoie une API inerte.
+  if (!w || !w.document) {
+    var rien = function () {};
+    return {
+      init: rien, ouvrir: rien, reinitialiser: rien,
+      choix: function () { return null; },
+      accepte: function () { return false; },
+      version: VERSION_LIB,
+      dansNavigateur: false
+    };
+  }
+  var d = w.document;
+
   var VERSION = 1;
-  var cfg = w.KitConsentConfig || {};
-  var KEY = cfg.cleStockage || 'kit-consent';
-  var DUREE_MS = (cfg.dureeJours || 182) * 864e5; // ~6 mois, durée recommandée par la CNIL
-  var CATS = (cfg.categories || []).filter(function (c) { return c && c.id; });
-  var COULEUR = cfg.couleur || '#1f3fbf';
-  var POLITIQUE = cfg.politiqueUrl || '';
+  var cfg, KEY, DUREE_MS, CATS, COULEUR, POLITIQUE, T, SITE;
+
+  function configurer(c) {
+    cfg = c || {};
+    KEY = cfg.cleStockage || 'kit-consent';
+    DUREE_MS = (cfg.dureeJours || 182) * 864e5; // ~6 mois, durée recommandée par la CNIL
+    CATS = (cfg.categories || []).filter(function (x) { return x && x.id; });
+    COULEUR = cfg.couleur || '#1f3fbf';
+    POLITIQUE = cfg.politiqueUrl || '';
+    T = TEXTES[cfg.langue] || TEXTES.fr;
+    SITE = cfg.nomSite || T.site;
+  }
 
   // Textes par défaut, en français ou en anglais (option « langue »)
   var TEXTES = {
@@ -51,8 +77,6 @@
       boutonAria: 'Manage my cookie choices'
     }
   };
-  var T = TEXTES[cfg.langue] || TEXTES.fr;
-  var SITE = cfg.nomSite || T.site;
 
   var etat = null;      // { date, v, choix: { id: bool } }
   var racine = null;    // élément du bandeau
@@ -299,13 +323,19 @@
 
   /* ---------- démarrage ---------- */
 
+  var ecouteLiens = false;
+  var demarre = false;
+
   function demarrer() {
     etat = lire();
     // Liens « Gérer les cookies » placés n'importe où : <a href="#" data-kc-ouvrir>
-    d.addEventListener('click', function (e) {
-      var t = e.target.closest && e.target.closest('[data-kc-ouvrir]');
-      if (t) { e.preventDefault(); ouvrir(true); }
-    });
+    if (!ecouteLiens) {
+      ecouteLiens = true;
+      d.addEventListener('click', function (e) {
+        var t = e.target.closest && e.target.closest('[data-kc-ouvrir]');
+        if (t) { e.preventDefault(); ouvrir(true); }
+      });
+    }
     if (etat) {
       appliquer(etat.choix);
       afficherBouton();
@@ -315,7 +345,37 @@
     }
   }
 
-  w.KitConsent = {
+  function quandPret(f) {
+    if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', f);
+    else f();
+  }
+
+  // Lance le bandeau avec une configuration. Un second appel remplace la configuration.
+  function init(c) {
+    configurer(c);
+    if (demarre) {
+      fermer();
+      if (bouton && bouton.parentNode) bouton.parentNode.removeChild(bouton);
+      bouton = null;
+      quandPret(demarrer);
+      return;
+    }
+    demarre = true;
+    quandPret(demarrer);
+  }
+
+  configurer(w.KitConsentConfig);
+
+  if (w.KitConsentConfig) {
+    // Balise script précédée de window.KitConsentConfig : démarrage immédiat.
+    init(w.KitConsentConfig);
+  } else {
+    // Sans configuration globale, on laisse le temps d'appeler KitConsent.init() (import npm).
+    setTimeout(function () { if (!demarre) init({}); }, 0);
+  }
+
+  return {
+    init: init,
     ouvrir: function () { ouvrir(true); },
     choix: function () { return etat ? copieChoix() : null; },
     accepte: function (id) { return !!(etat && etat.choix[id]); },
@@ -324,9 +384,7 @@
       etat = null;
       w.location.reload();
     },
-    version: '1.1.0'
+    version: VERSION_LIB,
+    dansNavigateur: true
   };
-
-  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', demarrer);
-  else demarrer();
-})(window, document);
+});
