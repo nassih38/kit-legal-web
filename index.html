@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit Légal Web — mentions légales, confidentialité et cookies</title>
+<meta name="description" content="Générez gratuitement les mentions légales, la politique de confidentialité et un bandeau cookies conforme aux recommandations de la CNIL pour votre site. Open source, sans inscription, rien n'est envoyé.">
+<style>
+  :root{
+    --fond:#f6f5f2; --carte:#ffffff; --encre:#1b1b1f; --doux:#5b5b66; --ligne:#e2e0da;
+    --accent:#1f3fbf; --accent-doux:#e8ecfb; --alerte:#9a5b00; --alerte-fond:#fff4e0; --ok:#1d7a46;
+    --rayon:12px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --fond:#141417; --carte:#1d1d22; --encre:#f1f1f4; --doux:#a9a9b6; --ligne:#33333c;
+      --accent:#8ea2ff; --accent-doux:#232a4a; --alerte:#ffc46b; --alerte-fond:#3a2c12; --ok:#6fd39a; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fond);color:var(--encre);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--accent)}
+  header.top{max-width:1240px;margin:0 auto;padding:32px 20px 8px}
+  header.top h1{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+  header.top p{margin:0;color:var(--doux);max-width:720px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .badge{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--accent-doux);color:var(--accent);font-weight:600}
+  main{max-width:1240px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+  @media (max-width:920px){main{grid-template-columns:1fr}}
+  .carte{background:var(--carte);border:1px solid var(--ligne);border-radius:var(--rayon);padding:18px 20px}
+  fieldset{border:0;margin:0 0 6px;padding:0}
+  legend{font-weight:700;font-size:16px;padding:0;margin:0 0 10px}
+  .bloc{box-shadow:0 -1px 0 var(--ligne);padding-top:16px;margin-top:16px}
+  .bloc:first-of-type{box-shadow:none;padding-top:0;margin-top:0}
+  label.champ{display:block;margin:0 0 10px}
+  label.champ span{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+  label.champ small{display:block;color:var(--doux);font-size:12.5px;margin-top:3px}
+  input[type=text],input[type=email],input[type=url],input[type=tel],select,textarea{
+    width:100%;font:inherit;color:inherit;background:var(--fond);border:1px solid var(--ligne);border-radius:8px;padding:9px 11px}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  textarea{min-height:70px;resize:vertical}
+  .deux{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  @media (max-width:520px){.deux{grid-template-columns:1fr}}
+  .coches{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:0 0 10px}
+  @media (max-width:520px){.coches{grid-template-columns:1fr}}
+  .coches label{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+  .coches input{margin-top:3px;accent-color:var(--accent)}
+  .sous{font-weight:600;font-size:14px;margin:8px 0 6px}
+  .note{font-size:13px;color:var(--doux);margin:-4px 0 10px}
+  .boutons{display:flex;flex-wrap:wrap;gap:8px}
+  button{font:inherit;font-weight:600;border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:#fff}
+  button.sec{background:transparent;color:var(--accent)}
+  button.disc{background:transparent;color:var(--doux);border-color:var(--ligne)}
+  button:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
+  .sortie{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+  @media (max-width:920px){.sortie{position:static;max-height:none}}
+  .onglets{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--ligne);margin:-4px -4px 14px;padding:0 4px}
+  .onglets button{background:transparent;color:var(--doux);border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 10px 8px}
+  .onglets button[aria-selected=true]{color:var(--encre);border-bottom-color:var(--accent)}
+  .manque{background:var(--alerte-fond);color:var(--alerte);border-radius:8px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+  .manque ul{margin:4px 0 0;padding-left:18px}
+  .complet{color:var(--ok);font-size:13.5px;font-weight:600;margin-bottom:12px}
+  .apercu{background:#fff;color:#1b1b1f;border:1px solid var(--ligne);border-radius:8px;padding:6px 18px;max-height:460px;overflow:auto;font-size:14px}
+  .apercu h1{font-size:22px}.apercu h2{font-size:17px;margin-top:20px}
+  .apercu table{border-collapse:collapse;width:100%;font-size:13px}
+  .apercu th,.apercu td{border:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}
+  .apercu mark{background:#ffe08a;padding:0 3px;border-radius:3px}
+  textarea.code{font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:220px;background:var(--fond);white-space:pre;margin-top:10px}
+  .ligne-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;align-items:center}
+  .statut{font-size:13px;color:var(--ok);font-weight:600}
+  iframe.demo{width:100%;height:440px;border:1px solid var(--ligne);border-radius:8px;background:#fff}
+  details{margin-top:12px;font-size:14px}
+  summary{cursor:pointer;font-weight:600}
+  footer{max-width:1240px;margin:0 auto;padding:4px 20px 40px;color:var(--doux);font-size:13px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Kit Légal Web</h1>
+  <p>Mentions légales, politique de confidentialité et bandeau cookies pour votre site, en quelques minutes. Remplissez le formulaire, copiez le résultat, c'est prêt.</p>
+  <div class="badges">
+    <span class="badge">Gratuit et open source</span>
+    <span class="badge">Rien n'est envoyé : tout reste dans votre navigateur</span>
+    <span class="badge">Bandeau pensé pour les règles CNIL</span>
+  </div>
+</header>
+
+<main>
+  <form id="f" class="carte" autocomplete="off">
+    <fieldset class="bloc">
+      <legend>1. Le site</legend>
+      <div class="deux">
+        <label class="champ"><span>Nom du site</span><input type="text" name="site_nom" placeholder="Boulangerie Martin"></label>
+        <label class="champ"><span>Adresse du site</span><input type="url" name="site_url" placeholder="https://www.exemple.fr"></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="bloc">
+      <legend>2. Qui édite le site ?</legend>
+      <label class="champ"><span>Statut</span>
+        <select name="editeur_type">
+          <option value="societe">Société (SAS, SARL, EURL…)</option>
+          <option value="ei">Entreprise individuelle / micro-entreprise</option>
+          <option value="association">Association</option>
+          <option value="particulier">Particulier (site non professionnel)</option>
+        </select>
+      </label>
+
+      <div data-pour="societe">
+        <div class="deux">
+          <label class="champ"><span>Dénomination sociale</span><input type="text" name="soc_denomination" placeholder="Martin & Fils"></label>
+          <label class="champ"><span>Forme juridique</span><input type="text" name="soc_forme" placeholder="SAS"></label>
+          <label class="champ"><span>Capital social (€)</span><input type="text" name="soc_capital" placeholder="5 000"></label>
+          <label class="champ"><span>Immatriculation</span><input type="text" name="soc_rcs" placeholder="RCS Lyon 123 456 789"></label>
+        </div>
+        <label class="champ"><span>Adresse du siège social</span><input type="text" name="soc_adresse" placeholder="12 rue des Lilas, 69003 Lyon"></label>
+        <label class="champ"><span>N° de TVA intracommunautaire</span><input type="text" name="soc_tva" placeholder="FR12 123456789"></label>
+      </div>
+
+      <div data-pour="ei" hidden>
+        <div class="deux">
+          <label class="champ"><span>Nom et prénom</span><input type="text" name="ei_nom" placeholder="Camille Martin"></label>
+          <label class="champ"><span>Nom commercial (facultatif)</span><input type="text" name="ei_commercial" placeholder="CM Création"></label>
+          <label class="champ"><span>SIREN ou SIRET</span><input type="text" name="ei_siren" placeholder="123 456 789 00012"></label>
+          <label class="champ"><span>Immatriculation (facultatif)</span><input type="text" name="ei_immat" placeholder="RCS ou RNE, ville"></label>
+        </div>
+        <label class="champ"><span>Adresse professionnelle</span><input type="text" name="ei_adresse" placeholder="Adresse de domiciliation ou personnelle">
+          <small>Une adresse de domiciliation évite d'afficher votre adresse personnelle.</small></label>
+        <label class="champ"><span>N° de TVA intracommunautaire</span><input type="text" name="ei_tva" placeholder="Laisser vide si non assujetti à la TVA"></label>
+      </div>
+
+      <div data-pour="association" hidden>
+        <label class="champ"><span>Nom de l'association</span><input type="text" name="asso_nom" placeholder="Les Amis du Quartier"></label>
+        <label class="champ"><span>Adresse du siège</span><input type="text" name="asso_adresse"></label>
+        <div class="deux">
+          <label class="champ"><span>N° RNA</span><input type="text" name="asso_rna" placeholder="W691234567"></label>
+          <label class="champ"><span>SIREN (facultatif)</span><input type="text" name="asso_siren"></label>
+        </div>
+      </div>
+
+      <div data-pour="particulier" hidden>
+        <label class="champ"><span>Nom ou pseudonyme</span><input type="text" name="part_nom">
+          <small>Un éditeur non professionnel peut rester anonyme s'il a transmis son identité à son hébergeur.</small></label>
+      </div>
+
+      <div class="deux" data-pas-pour="particulier">
+        <label class="champ"><span>E-mail de contact</span><input type="email" name="contact_email" placeholder="contact@exemple.fr"></label>
+        <label class="champ"><span>Téléphone</span><input type="tel" name="contact_tel" placeholder="04 00 00 00 00"></label>
+      </div>
+      <label class="champ" data-pas-pour="particulier"><span>Directeur ou directrice de la publication</span><input type="text" name="directeur" placeholder="Souvent le gérant ou le président"></label>
+      <label class="champ" data-pour="particulier" hidden><span>E-mail pour vous contacter (facultatif)</span><input type="email" name="part_email"></label>
+
+      <details>
+        <summary>Activité réglementée, vente aux particuliers…</summary>
+        <label class="champ" style="margin-top:10px"><span>Médiateur de la consommation</span><input type="text" name="mediateur" placeholder="Nom et site web du médiateur">
+          <small>Obligatoire si vous vendez à des particuliers.</small></label>
+        <label class="champ"><span>Autres mentions</span><textarea name="complement" placeholder="Profession réglementée : ordre ou organisme d'inscription, titre professionnel, règles applicables…"></textarea></label>
+      </details>
+    </fieldset>
+
+    <fieldset class="bloc">
+      <legend>3. L'hébergeur</legend>
+      <label class="champ"><span>Hébergeur</span>
+        <select name="heb_preset">
+          <option value="">Autre (saisir ci-dessous)</option>
+          <option value="ovh">OVHcloud</option>
+          <option value="o2switch">o2switch</option>
+          <option value="hostinger">Hostinger</option>
+          <option value="vercel">Vercel</option>
+        </select>
+      </label>
+      <p class="note" id="heb-note" hidden>Coordonnées pré-remplies à titre indicatif : vérifiez-les dans les mentions légales de votre hébergeur.</p>
+      <div class="deux">
+        <label class="champ"><span>Nom ou raison sociale</span><input type="text" name="heb_nom"></label>
+        <label class="champ"><span>Téléphone</span><input type="text" name="heb_tel"></label>
+      </div>
+      <label class="champ"><span>Adresse</span><input type="text" name="heb_adresse"></label>
+    </fieldset>
+
+    <fieldset class="bloc">
+      <legend>4. Données et services utilisés</legend>
+      <p class="sous">Le site collecte des données via…</p>
+      <div class="coches">
+        <label><input type="checkbox" name="d_contact"> un formulaire de contact</label>
+        <label><input type="checkbox" name="d_newsletter"> une newsletter</label>
+        <label><input type="checkbox" name="d_comptes"> des comptes clients</label>
+        <label><input type="checkbox" name="d_commandes"> des commandes en ligne</label>
+      </div>
+      <p class="sous">Services tiers intégrés</p>
+      <div class="coches">
+        <label><input type="checkbox" name="s_ga"> Google Analytics</label>
+        <label><input type="checkbox" name="s_matomo"> Matomo</label>
+        <label><input type="checkbox" name="s_meta"> Pixel Meta (Facebook)</label>
+        <label><input type="checkbox" name="s_gads"> Google Ads</label>
+        <label><input type="checkbox" name="s_youtube"> Vidéos YouTube</label>
+        <label><input type="checkbox" name="s_maps"> Google Maps</label>
+      </div>
+      <p class="note">Par prudence, tous ces services sont soumis au consentement. Matomo peut en être exempté s'il est configuré selon les conditions de la CNIL.</p>
+      <div class="deux">
+        <label class="champ"><span>E-mail pour les demandes RGPD</span><input type="email" name="rgpd_email" placeholder="Par défaut : l'e-mail de contact"></label>
+        <label class="champ"><span>Délégué à la protection des données (facultatif)</span><input type="text" name="dpo" placeholder="Nom et e-mail du DPO"></label>
+      </div>
+      <div class="deux">
+        <label class="champ"><span>Lien de la page de confidentialité</span><input type="text" name="politique_url" placeholder="/politique-de-confidentialite.html"></label>
+        <label class="champ"><span>Couleur du bandeau</span><input type="text" name="couleur" placeholder="#1f3fbf"></label>
+      </div>
+    </fieldset>
+
+    <div class="boutons bloc">
+      <button type="button" class="sec" id="exemple">Remplir un exemple</button>
+      <button type="button" class="disc" id="effacer">Tout effacer</button>
+    </div>
+  </form>
+
+  <section class="carte sortie" aria-label="Résultat">
+    <div class="onglets" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-onglet="mentions">Mentions légales</button>
+      <button type="button" role="tab" aria-selected="false" data-onglet="confid">Confidentialité</button>
+      <button type="button" role="tab" aria-selected="false" data-onglet="bandeau">Bandeau cookies</button>
+    </div>
+
+    <div id="verif"></div>
+
+    <div data-panneau="mentions">
+      <div class="apercu" id="ap-mentions"></div>
+      <div class="ligne-actions">
+        <button type="button" data-copier="mentions">Copier le HTML</button>
+        <button type="button" class="sec" data-telecharger="mentions">Télécharger la page</button>
+        <span class="statut" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div data-panneau="confid" hidden>
+      <div class="apercu" id="ap-confid"></div>
+      <div class="ligne-actions">
+        <button type="button" data-copier="confid">Copier le HTML</button>
+        <button type="button" class="sec" data-telecharger="confid">Télécharger la page</button>
+        <span class="statut" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div data-panneau="bandeau" hidden>
+      <div id="bandeau-vide" class="complet" hidden>Aucun service tiers coché : votre site n'a besoin d'aucun bandeau. Les cookies strictement nécessaires au fonctionnement ne demandent pas de consentement.</div>
+      <div id="bandeau-plein">
+        <iframe class="demo" id="demo" title="Aperçu du bandeau" sandbox="allow-scripts"></iframe>
+        <div class="ligne-actions">
+          <button type="button" class="sec" id="rejouer">Revoir le bandeau</button>
+        </div>
+        <p class="sous" style="margin-top:16px">1. Collez ce code juste avant <code>&lt;/body&gt;</code> sur toutes les pages</p>
+        <textarea class="code" id="code-bandeau" readonly spellcheck="false"></textarea>
+        <div class="ligne-actions">
+          <button type="button" data-copier="bandeau">Copier le code</button>
+          <span class="statut" aria-live="polite"></span>
+        </div>
+        <p class="sous" style="margin-top:16px">2. Remplacez vos balises de services par ces versions bloquées</p>
+        <p class="note" style="margin:0">Elles ne se chargent qu'une fois le consentement donné. Remplacez les identifiants en majuscules par les vôtres.</p>
+        <textarea class="code" id="code-services" readonly spellcheck="false"></textarea>
+        <div class="ligne-actions">
+          <button type="button" data-copier="services">Copier les balises</button>
+          <span class="statut" aria-live="polite"></span>
+        </div>
+        <p class="note" style="margin-top:12px">Ajoutez aussi un lien « Gérer les cookies » dans votre pied de page : <code>&lt;a href="#" data-kc-ouvrir&gt;Gérer les cookies&lt;/a&gt;</code></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Important :</strong> Kit Légal Web est une aide à la rédaction, pas un conseil juridique. Relisez les textes générés et adaptez-les à votre situation, surtout pour une activité réglementée ou un site e-commerce (les conditions générales de vente ne sont pas incluses).</p>
+  <p>Projet open source sous licence MIT. Suggestions et corrections bienvenues sur <a href="https://github.com/nassih38/kit-legal-web">GitHub</a>.</p>
+</footer>
+
+<script type="text/plain" id="kit-lib-source">/*!
+ * Kit Légal Web — bandeau de consentement aux cookies
+ * Léger, sans dépendance, pensé pour les recommandations de la CNIL.
+ * Licence MIT — https://github.com/nassih38/kit-legal-web
+ */
+(function (w, d) {
+  'use strict';
+
+  var VERSION = 1;
+  var cfg = w.KitConsentConfig || {};
+  var KEY = cfg.cleStockage || 'kit-consent';
+  var DUREE_MS = (cfg.dureeJours || 182) * 864e5; // ~6 mois, durée recommandée par la CNIL
+  var CATS = (cfg.categories || []).filter(function (c) { return c && c.id; });
+  var COULEUR = cfg.couleur || '#1f3fbf';
+  var POLITIQUE = cfg.politiqueUrl || '';
+  var SITE = cfg.nomSite || 'Ce site';
+
+  var etat = null;      // { date, v, choix: { id: bool } }
+  var racine = null;    // élément du bandeau
+  var bouton = null;    // bouton flottant « Cookies »
+
+  /* ---------- utilitaires ---------- */
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function lire() {
+    try {
+      var v = JSON.parse(w.localStorage.getItem(KEY));
+      if (!v || v.v !== VERSION || !v.date || Date.now() - v.date > DUREE_MS) return null;
+      return v;
+    } catch (e) { return null; }
+  }
+
+  function ecrire(v) {
+    try { w.localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* navigation privée, iframe… */ }
+  }
+
+  function supprimerCookies(prefixes) {
+    if (!prefixes || !prefixes.length) return;
+    var brut;
+    try { brut = d.cookie; } catch (e) { return; } // document isolé (iframe sandbox) : aucun cookie à supprimer
+    var noms = brut.split(';').map(function (c) { return c.split('=')[0].trim(); });
+    var hote = w.location.hostname;
+    var parties = hote.split('.');
+    var domaines = [''];
+    for (var i = 0; i < parties.length - 1; i++) domaines.push('.' + parties.slice(i).join('.'));
+    noms.forEach(function (nom) {
+      var vise = prefixes.some(function (p) { return nom.indexOf(p) === 0; });
+      if (!vise) return;
+      domaines.forEach(function (dom) {
+        d.cookie = nom + '=; Max-Age=0; path=/' + (dom ? '; domain=' + dom : '');
+      });
+    });
+  }
+
+  /* ---------- activation des scripts et contenus ---------- */
+
+  // Scripts bloqués : balise script avec type="text/plain" et data-consent="mesure-audience"
+  // Contenus bloqués : iframe avec data-consent="contenus-tiers" et data-src="…" (au lieu de src)
+  function appliquer(choix) {
+    var scripts = d.querySelectorAll('script[type="text/plain"][data-consent]');
+    Array.prototype.forEach.call(scripts, function (s) {
+      if (!choix[s.getAttribute('data-consent')] || s.getAttribute('data-kc-actif')) return;
+      var n = d.createElement('script');
+      Array.prototype.forEach.call(s.attributes, function (a) {
+        if (a.name !== 'type' && a.name !== 'data-consent') n.setAttribute(a.name, a.value);
+      });
+      if (!s.src) n.text = s.text;
+      s.setAttribute('data-kc-actif', '1');
+      s.parentNode.insertBefore(n, s.nextSibling);
+    });
+
+    var cadres = d.querySelectorAll('[data-consent][data-src]');
+    Array.prototype.forEach.call(cadres, function (f) {
+      var cat = f.getAttribute('data-consent');
+      var masque = f.previousElementSibling && f.previousElementSibling.getAttribute('data-kc-masque') === cat
+        ? f.previousElementSibling : null;
+      if (choix[cat]) {
+        if (!f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-src'));
+        f.style.display = '';
+        if (masque) masque.parentNode.removeChild(masque);
+      } else if (!masque) {
+        afficherMasque(f, cat);
+      }
+    });
+  }
+
+  function afficherMasque(f, cat) {
+    var c = trouverCat(cat);
+    var m = d.createElement('div');
+    m.setAttribute('data-kc-masque', cat);
+    m.className = 'kc-masque';
+    m.innerHTML = '<p>Ce contenu est fourni par un service tiers (' + esc(c ? c.nom : cat) +
+      ') qui peut déposer des cookies.</p><button type="button" class="kc-btn">Autoriser et afficher</button>';
+    m.querySelector('button').addEventListener('click', function () {
+      var choix = copieChoix();
+      choix[cat] = true;
+      enregistrer(choix);
+    });
+    f.style.display = 'none';
+    f.parentNode.insertBefore(m, f);
+  }
+
+  function trouverCat(id) {
+    for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i];
+    return null;
+  }
+
+  function copieChoix() {
+    var c = {};
+    CATS.forEach(function (cat) { c[cat.id] = !!(etat && etat.choix[cat.id]); });
+    return c;
+  }
+
+  /* ---------- enregistrement ---------- */
+
+  function enregistrer(choix) {
+    var avant = etat ? etat.choix : {};
+    var retrait = CATS.some(function (c) { return avant[c.id] && !choix[c.id]; });
+    etat = { v: VERSION, date: Date.now(), choix: choix };
+    ecrire(etat);
+    CATS.forEach(function (c) { if (!choix[c.id]) supprimerCookies(c.cookies); });
+    fermer();
+    afficherBouton();
+    try {
+      d.dispatchEvent(new CustomEvent('kitconsent:change', { detail: { choix: choix } }));
+    } catch (e) { /* vieux navigateurs */ }
+    // Un script déjà chargé ne peut pas être « déchargé » : on recharge la page après un retrait.
+    if (retrait) { w.location.reload(); return; }
+    appliquer(choix);
+  }
+
+  function toutes(val) {
+    var c = {};
+    CATS.forEach(function (cat) { c[cat.id] = val; });
+    return c;
+  }
+
+  /* ---------- interface ---------- */
+
+  function styles() {
+    if (d.getElementById('kc-styles')) return;
+    var st = d.createElement('style');
+    st.id = 'kc-styles';
+    st.textContent =
+      '.kc-banniere{position:fixed;z-index:2147483000;left:16px;right:16px;bottom:16px;max-width:640px;margin:0 auto;' +
+      'background:#fff;color:#1b1b1f;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:20px 22px;' +
+      'font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-height:calc(100vh - 32px);overflow:auto}' +
+      '.kc-banniere h2{font-size:17px;margin:0 0 8px}' +
+      '.kc-banniere p{margin:0 0 12px}' +
+      '.kc-banniere a{color:' + COULEUR + '}' +
+      '.kc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}' +
+      '.kc-btn{flex:1 1 140px;font:inherit;font-weight:600;padding:10px 14px;border-radius:8px;cursor:pointer;' +
+      'border:2px solid ' + COULEUR + ';background:' + COULEUR + ';color:#fff}' +
+      '.kc-btn.kc-sec{background:#fff;color:' + COULEUR + '}' +
+      '.kc-btn:focus-visible,.kc-flottant:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}' +
+      '.kc-cat{border-top:1px solid #e3e3e8;padding:12px 0;display:flex;gap:12px;align-items:flex-start}' +
+      '.kc-cat input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:' + COULEUR + '}' +
+      '.kc-cat strong{display:block}.kc-cat small{color:#55555f}' +
+      '.kc-flottant{position:fixed;z-index:2147482999;left:16px;bottom:16px;border:0;border-radius:999px;' +
+      'padding:8px 14px;background:#1b1b1f;color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer;opacity:.85}' +
+      '.kc-masque{background:#f2f2f5;border:1px dashed #b8b8c2;border-radius:10px;padding:18px;text-align:center;' +
+      'font:15px/1.5 system-ui,sans-serif;color:#1b1b1f}.kc-masque .kc-btn{flex:none;margin-top:6px}' +
+      '@media (prefers-color-scheme:dark){.kc-banniere{background:#1f1f24;color:#f2f2f5}.kc-cat{border-color:#3a3a44}' +
+      '.kc-cat small{color:#b4b4c0}.kc-btn.kc-sec{background:#1f1f24}}';
+    d.head.appendChild(st);
+  }
+
+  function lienPolitique() {
+    return POLITIQUE ? ' <a href="' + esc(POLITIQUE) + '">En savoir plus</a>' : '';
+  }
+
+  function ouvrir(detail) {
+    if (!CATS.length) return;
+    styles();
+    fermer();
+    racine = d.createElement('div');
+    racine.className = 'kc-banniere';
+    racine.setAttribute('role', 'dialog');
+    racine.setAttribute('aria-modal', 'false');
+    racine.setAttribute('aria-labelledby', 'kc-titre');
+
+    if (!detail) {
+      racine.innerHTML =
+        '<h2 id="kc-titre">' + esc(cfg.titre || 'Vos choix sur les cookies') + '</h2>' +
+        '<p>' + esc(cfg.texte || (SITE + ' utilise des cookies et traceurs pour les finalités ci-dessous. ' +
+          'Vous pouvez tout accepter, tout refuser ou choisir au cas par cas, et changer d’avis à tout moment.')) +
+        lienPolitique() + '</p>' +
+        '<p><small>' + CATS.map(function (c) { return esc(c.nom); }).join(' · ') + '</small></p>' +
+        '<div class="kc-actions">' +
+        '<button type="button" class="kc-btn" data-kc="refuser">Tout refuser</button>' +
+        '<button type="button" class="kc-btn kc-sec" data-kc="detail">Personnaliser</button>' +
+        '<button type="button" class="kc-btn" data-kc="accepter">Tout accepter</button>' +
+        '</div>';
+    } else {
+      var choix = copieChoix();
+      racine.innerHTML =
+        '<h2 id="kc-titre">Personnaliser mes choix</h2>' +
+        '<div class="kc-cat"><input type="checkbox" checked disabled id="kc-c-necessaires">' +
+        '<label for="kc-c-necessaires"><strong>Fonctionnement du site</strong>' +
+        '<small>Indispensables (mémorisation de vos choix, sécurité). Ils ne nécessitent pas votre consentement.</small></label></div>' +
+        CATS.map(function (c) {
+          return '<div class="kc-cat"><input type="checkbox" id="kc-c-' + esc(c.id) + '" data-cat="' + esc(c.id) + '"' +
+            (choix[c.id] ? ' checked' : '') + '><label for="kc-c-' + esc(c.id) + '"><strong>' + esc(c.nom) + '</strong>' +
+            '<small>' + esc(c.description || '') + '</small></label></div>';
+        }).join('') +
+        '<div class="kc-actions">' +
+        '<button type="button" class="kc-btn" data-kc="refuser">Tout refuser</button>' +
+        '<button type="button" class="kc-btn kc-sec" data-kc="enregistrer">Enregistrer mes choix</button>' +
+        '<button type="button" class="kc-btn" data-kc="accepter">Tout accepter</button>' +
+        '</div>';
+    }
+
+    racine.addEventListener('click', function (e) {
+      var a = e.target.getAttribute && e.target.getAttribute('data-kc');
+      if (a === 'refuser') enregistrer(toutes(false));
+      else if (a === 'accepter') enregistrer(toutes(true));
+      else if (a === 'detail') ouvrir(true);
+      else if (a === 'enregistrer') {
+        var c = {};
+        Array.prototype.forEach.call(racine.querySelectorAll('input[data-cat]'), function (i) {
+          c[i.getAttribute('data-cat')] = i.checked;
+        });
+        enregistrer(c);
+      }
+    });
+    racine.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && etat) fermer();
+    });
+
+    if (bouton) bouton.style.display = 'none';
+    d.body.appendChild(racine);
+    var premier = racine.querySelector('button, input:not([disabled])');
+    if (premier) { try { premier.focus({ preventScroll: true }); } catch (e) { /* focus refusé */ } }
+  }
+
+  function fermer() {
+    if (racine && racine.parentNode) racine.parentNode.removeChild(racine);
+    racine = null;
+    if (bouton && etat) bouton.style.display = '';
+  }
+
+  function afficherBouton() {
+    if (cfg.boutonFlottant === false || !CATS.length) return;
+    styles();
+    if (!bouton) {
+      bouton = d.createElement('button');
+      bouton.type = 'button';
+      bouton.className = 'kc-flottant';
+      bouton.textContent = cfg.texteBouton || 'Cookies';
+      bouton.setAttribute('aria-label', 'Gérer mes choix sur les cookies');
+      bouton.addEventListener('click', function () { ouvrir(true); });
+      d.body.appendChild(bouton);
+    }
+    bouton.style.display = '';
+  }
+
+  /* ---------- démarrage ---------- */
+
+  function demarrer() {
+    etat = lire();
+    // Liens « Gérer les cookies » placés n'importe où : <a href="#" data-kc-ouvrir>
+    d.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('[data-kc-ouvrir]');
+      if (t) { e.preventDefault(); ouvrir(true); }
+    });
+    if (etat) {
+      appliquer(etat.choix);
+      afficherBouton();
+    } else {
+      appliquer(toutes(false)); // affiche les masques des contenus tiers
+      ouvrir(false);
+    }
+  }
+
+  w.KitConsent = {
+    ouvrir: function () { ouvrir(true); },
+    choix: function () { return etat ? copieChoix() : null; },
+    accepte: function (id) { return !!(etat && etat.choix[id]); },
+    reinitialiser: function () {
+      try { w.localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+      etat = null;
+      w.location.reload();
+    },
+    version: '1.0.0'
+  };
+
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', demarrer);
+  else demarrer();
+})(window, document);</script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= Données de référence ================= */
+
+  var HEBERGEURS = {
+    ovh: { nom: 'OVH SAS', adresse: '2 rue Kellermann, 59100 Roubaix, France', tel: '1007 (depuis la France)', horsUE: false },
+    o2switch: { nom: 'O2SWITCH SAS', adresse: 'Chemin des Pardiaux, 63000 Clermont-Ferrand, France', tel: '04 44 44 60 40', horsUE: false },
+    hostinger: { nom: 'Hostinger International Ltd', adresse: '61 Lordou Vironos, 6023 Larnaca, Chypre', tel: '', horsUE: false },
+    vercel: { nom: 'Vercel Inc.', adresse: '340 S Lemon Ave #4133, Walnut, CA 91789, États-Unis', tel: '', horsUE: true }
+  };
+
+  var CATEGORIES = {
+    'mesure-audience': { nom: "Mesure d'audience", description: 'Statistiques de fréquentation pour comprendre comment le site est utilisé et l’améliorer.' },
+    'publicite': { nom: 'Publicité', description: 'Mesure de l’efficacité des campagnes publicitaires et affichage de publicités adaptées à vos centres d’intérêt.' },
+    'contenus-tiers': { nom: 'Contenus externes', description: 'Vidéos, cartes et autres contenus fournis par des services tiers, qui peuvent déposer leurs propres cookies.' }
+  };
+
+  var SERVICES = {
+    s_ga: { nom: 'Google Analytics', cat: 'mesure-audience', fournisseur: 'Google', horsUE: true, cookies: ['_ga', '_gid', '_gat'],
+      balise: '<!-- Google Analytics -->\n<script type="text/plain" data-consent="mesure-audience" async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"><\/script>\n<script type="text/plain" data-consent="mesure-audience">\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag(\'js\', new Date());\n  gtag(\'config\', \'G-XXXXXXXXXX\');\n<\/script>' },
+    s_matomo: { nom: 'Matomo', cat: 'mesure-audience', fournisseur: 'Matomo (outil de statistiques)', horsUE: false, cookies: ['_pk_'],
+      balise: '<!-- Matomo -->\n<script type="text/plain" data-consent="mesure-audience">\n  var _paq = window._paq = window._paq || [];\n  _paq.push([\'trackPageView\']);\n  _paq.push([\'enableLinkTracking\']);\n  (function() {\n    var u = \'https://VOTRE-MATOMO.EXEMPLE/\';\n    _paq.push([\'setTrackerUrl\', u + \'matomo.php\']);\n    _paq.push([\'setSiteId\', \'1\']);\n    var g = document.createElement(\'script\');\n    g.async = true; g.src = u + \'matomo.js\';\n    document.head.appendChild(g);\n  })();\n<\/script>' },
+    s_meta: { nom: 'Pixel Meta (Facebook)', cat: 'publicite', fournisseur: 'Meta', horsUE: true, cookies: ['_fbp', '_fbc'],
+      balise: '<!-- Pixel Meta -->\n<script type="text/plain" data-consent="publicite">\n  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?\n  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;\n  n.push=n;n.loaded=!0;n.version=\'2.0\';n.queue=[];t=b.createElement(e);t.async=!0;\n  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,\n  document,\'script\',\'https://connect.facebook.net/fr_FR/fbevents.js\');\n  fbq(\'init\', \'VOTRE_ID_PIXEL\');\n  fbq(\'track\', \'PageView\');\n<\/script>' },
+    s_gads: { nom: 'Google Ads', cat: 'publicite', fournisseur: 'Google', horsUE: true, cookies: ['_gcl'],
+      balise: '<!-- Google Ads -->\n<script type="text/plain" data-consent="publicite" async src="https://www.googletagmanager.com/gtag/js?id=AW-XXXXXXXXX"><\/script>\n<script type="text/plain" data-consent="publicite">\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag(\'js\', new Date());\n  gtag(\'config\', \'AW-XXXXXXXXX\');\n<\/script>' },
+    s_youtube: { nom: 'YouTube', cat: 'contenus-tiers', fournisseur: 'Google', horsUE: true, cookies: [],
+      balise: '<!-- Vidéo YouTube : remplacez VIDEO_ID -->\n<iframe data-consent="contenus-tiers" data-src="https://www.youtube-nocookie.com/embed/VIDEO_ID"\n  width="560" height="315" title="Vidéo" allowfullscreen></iframe>' },
+    s_maps: { nom: 'Google Maps', cat: 'contenus-tiers', fournisseur: 'Google', horsUE: true, cookies: [],
+      balise: '<!-- Carte Google Maps : collez l’URL d’intégration fournie par Google -->\n<iframe data-consent="contenus-tiers" data-src="https://www.google.com/maps/embed?pb=VOTRE_CARTE"\n  width="600" height="400" style="border:0" title="Carte" loading="lazy"></iframe>' }
+  };
+
+  var EXEMPLE = {
+    site_nom: 'Boulangerie Martin', site_url: 'https://www.boulangerie-martin.fr', editeur_type: 'societe',
+    soc_denomination: 'Boulangerie Martin', soc_forme: 'SARL', soc_capital: '10 000', soc_rcs: 'RCS Lyon 123 456 789',
+    soc_adresse: '12 rue des Lilas, 69003 Lyon', soc_tva: 'FR12 123456789', contact_email: 'contact@boulangerie-martin.fr',
+    contact_tel: '04 00 00 00 00', directeur: 'Camille Martin, gérante', heb_preset: 'o2switch',
+    d_contact: true, d_newsletter: true, s_ga: true, s_youtube: true, s_maps: true,
+    politique_url: '/politique-de-confidentialite.html', couleur: '#8a3b12'
+  };
+
+  var CLE = 'kit-legal-web-formulaire';
+  var form = document.getElementById('f');
+  var LIB = document.getElementById('kit-lib-source').textContent;
+
+  /* ================= Outils ================= */
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function val(d, k) { return (d[k] || '').trim(); }
+  function trou(libelle) { return '<mark>[À compléter : ' + esc(libelle) + ']</mark>'; }
+  function ou(d, k, libelle) { var v = val(d, k); return v ? esc(v) : trou(libelle); }
+  function aujourdhui() {
+    return new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function nl2br(s) { return esc(s).replace(/\n/g, '<br>'); }
+
+  function lire() {
+    var d = {};
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!el.name) return;
+      d[el.name] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    return d;
+  }
+
+  function remplir(d) {
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!el.name) return;
+      if (el.type === 'checkbox') el.checked = !!d[el.name];
+      else el.value = d[el.name] != null ? d[el.name] : (el.tagName === 'SELECT' ? el.options[0].value : '');
+    });
+  }
+
+  function servicesChoisis(d) {
+    return Object.keys(SERVICES).filter(function (k) { return d[k]; }).map(function (k) { return SERVICES[k]; });
+  }
+
+  function categoriesChoisies(d) {
+    var ids = [];
+    servicesChoisis(d).forEach(function (s) { if (ids.indexOf(s.cat) < 0) ids.push(s.cat); });
+    return ['mesure-audience', 'publicite', 'contenus-tiers'].filter(function (id) { return ids.indexOf(id) >= 0; })
+      .map(function (id) {
+        var svc = servicesChoisis(d).filter(function (s) { return s.cat === id; });
+        var cookies = [];
+        svc.forEach(function (s) { cookies = cookies.concat(s.cookies); });
+        return {
+          id: id,
+          nom: CATEGORIES[id].nom,
+          description: CATEGORIES[id].description + ' Services : ' + svc.map(function (s) { return s.nom; }).join(', ') + '.',
+          cookies: cookies,
+          services: svc
+        };
+      });
+  }
+
+  function nomEditeur(d) {
+    switch (d.editeur_type) {
+      case 'ei': return val(d, 'ei_commercial') || val(d, 'ei_nom');
+      case 'association': return val(d, 'asso_nom');
+      case 'particulier': return val(d, 'part_nom');
+      default: return val(d, 'soc_denomination');
+    }
+  }
+  function adresseEditeur(d) {
+    return { societe: val(d, 'soc_adresse'), ei: val(d, 'ei_adresse'), association: val(d, 'asso_adresse') }[d.editeur_type] || '';
+  }
+  function emailRgpd(d) { return val(d, 'rgpd_email') || val(d, 'contact_email') || val(d, 'part_email'); }
+  function nomSite(d) { return val(d, 'site_nom') || 'ce site'; }
+  function lienPolitique(d) { return val(d, 'politique_url') || '/politique-de-confidentialite.html'; }
+
+  /* ================= Vérification ================= */
+
+  function manquants(d) {
+    var m = [];
+    function req(k, l) { if (!val(d, k)) m.push(l); }
+    req('site_nom', 'nom du site');
+    if (d.editeur_type === 'societe') {
+      req('soc_denomination', 'dénomination sociale'); req('soc_forme', 'forme juridique'); req('soc_capital', 'capital social');
+      req('soc_adresse', 'adresse du siège'); req('soc_rcs', 'immatriculation (RCS)'); req('soc_tva', 'n° de TVA intracommunautaire');
+    } else if (d.editeur_type === 'ei') {
+      req('ei_nom', 'nom et prénom'); req('ei_adresse', 'adresse'); req('ei_siren', 'SIREN ou SIRET');
+    } else if (d.editeur_type === 'association') {
+      req('asso_nom', "nom de l'association"); req('asso_adresse', 'adresse du siège'); req('asso_rna', 'n° RNA');
+    } else {
+      req('part_nom', 'nom ou pseudonyme');
+    }
+    if (d.editeur_type !== 'particulier') {
+      req('contact_email', 'e-mail de contact'); req('contact_tel', 'téléphone'); req('directeur', 'directeur de la publication');
+    }
+    req('heb_nom', "nom de l'hébergeur"); req('heb_adresse', "adresse de l'hébergeur"); req('heb_tel', "téléphone de l'hébergeur");
+    if (!emailRgpd(d) && (d.d_contact || d.d_newsletter || d.d_comptes || d.d_commandes || servicesChoisis(d).length)) {
+      m.push('e-mail pour les demandes RGPD');
+    }
+    return m;
+  }
+
+  /* ================= Mentions légales ================= */
+
+  function mentions(d) {
+    var h = [];
+    var url = val(d, 'site_url');
+    h.push('<h1>Mentions légales</h1>');
+    h.push('<p>Conformément à la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique (LCEN), ' +
+      'voici les informations relatives à l’éditeur et à l’hébergeur du site <strong>' + ou(d, 'site_nom', 'nom du site') + '</strong>' +
+      (url ? ' (<a href="' + esc(url) + '">' + esc(url.replace(/^https?:\/\//, '')) + '</a>)' : '') + '.</p>');
+
+    h.push('<h2>Éditeur du site</h2>');
+    var t = d.editeur_type;
+    if (t === 'societe') {
+      h.push('<p>' + ou(d, 'soc_denomination', 'dénomination sociale') + ', ' + ou(d, 'soc_forme', 'forme juridique') +
+        ' au capital de ' + ou(d, 'soc_capital', 'capital') + ' €<br>' +
+        'Siège social : ' + ou(d, 'soc_adresse', 'adresse du siège') + '<br>' +
+        ou(d, 'soc_rcs', 'immatriculation RCS') + '<br>' +
+        'N° de TVA intracommunautaire : ' + ou(d, 'soc_tva', 'n° de TVA') + '<br>' +
+        'Téléphone : ' + ou(d, 'contact_tel', 'téléphone') + '<br>' +
+        'E-mail : ' + ou(d, 'contact_email', 'e-mail') + '</p>');
+    } else if (t === 'ei') {
+      var com = val(d, 'ei_commercial');
+      h.push('<p>' + ou(d, 'ei_nom', 'nom et prénom') + ', entrepreneur individuel' +
+        (com ? ', exerçant sous le nom commercial « ' + esc(com) + ' »' : '') + '<br>' +
+        'Adresse : ' + ou(d, 'ei_adresse', 'adresse') + '<br>' +
+        'SIREN / SIRET : ' + ou(d, 'ei_siren', 'SIREN ou SIRET') + '<br>' +
+        (val(d, 'ei_immat') ? 'Immatriculation : ' + esc(val(d, 'ei_immat')) + '<br>' : '') +
+        (val(d, 'ei_tva') ? 'N° de TVA intracommunautaire : ' + esc(val(d, 'ei_tva')) + '<br>' : '') +
+        'Téléphone : ' + ou(d, 'contact_tel', 'téléphone') + '<br>' +
+        'E-mail : ' + ou(d, 'contact_email', 'e-mail') + '</p>');
+    } else if (t === 'association') {
+      h.push('<p>' + ou(d, 'asso_nom', "nom de l'association") + ', association<br>' +
+        'Siège : ' + ou(d, 'asso_adresse', 'adresse du siège') + '<br>' +
+        'N° RNA : ' + ou(d, 'asso_rna', 'n° RNA') + '<br>' +
+        (val(d, 'asso_siren') ? 'SIREN : ' + esc(val(d, 'asso_siren')) + '<br>' : '') +
+        'Téléphone : ' + ou(d, 'contact_tel', 'téléphone') + '<br>' +
+        'E-mail : ' + ou(d, 'contact_email', 'e-mail') + '</p>');
+    } else {
+      h.push('<p>Ce site est édité à titre non professionnel par ' + ou(d, 'part_nom', 'nom ou pseudonyme') + '. ' +
+        'Conformément à la LCEN, les éléments d’identification de l’éditeur ont été communiqués à l’hébergeur.' +
+        (val(d, 'part_email') ? '<br>Contact : ' + esc(val(d, 'part_email')) : '') + '</p>');
+    }
+
+    if (t !== 'particulier') {
+      h.push('<h2>Directeur de la publication</h2><p>' + ou(d, 'directeur', 'directeur de la publication') + '</p>');
+    }
+
+    h.push('<h2>Hébergement</h2><p>' + ou(d, 'heb_nom', "nom de l'hébergeur") + '<br>' +
+      ou(d, 'heb_adresse', "adresse de l'hébergeur") + '<br>' +
+      'Téléphone : ' + ou(d, 'heb_tel', "téléphone de l'hébergeur") + '</p>');
+
+    if (val(d, 'mediateur')) {
+      h.push('<h2>Médiation de la consommation</h2><p>Conformément aux articles L.612-1 et suivants du Code de la consommation, ' +
+        'vous pouvez recourir gratuitement au médiateur de la consommation suivant, en cas de litige non résolu avec nous : ' +
+        esc(val(d, 'mediateur')) + '.</p>');
+    }
+    if (val(d, 'complement')) {
+      h.push('<h2>Informations complémentaires</h2><p>' + nl2br(val(d, 'complement')) + '</p>');
+    }
+
+    h.push('<h2>Données personnelles et cookies</h2><p>Pour savoir comment vos données sont traitées et comment exercer vos droits, ' +
+      'consultez notre <a href="' + esc(lienPolitique(d)) + '">politique de confidentialité</a>.</p>');
+
+    h.push('<h2>Propriété intellectuelle</h2><p>Sauf mention contraire, les contenus de ce site (textes, images, logos, vidéos) ' +
+      'sont la propriété de l’éditeur. Toute reproduction ou réutilisation sans autorisation préalable est interdite.</p>');
+
+    h.push('<p><em>Dernière mise à jour : ' + aujourdhui() + '</em></p>');
+    return h.join('\n');
+  }
+
+  /* ================= Politique de confidentialité ================= */
+
+  function confidentialite(d) {
+    var h = [];
+    var site = esc(nomSite(d));
+    var editeur = nomEditeur(d);
+    var email = emailRgpd(d);
+    var cats = categoriesChoisies(d);
+    var svc = servicesChoisis(d);
+
+    h.push('<h1>Politique de confidentialité</h1>');
+    h.push('<p>Cette page explique quelles données personnelles <strong>' + site + '</strong> collecte, pourquoi, combien de temps ' +
+      'elles sont conservées et comment exercer vos droits, conformément au Règlement général sur la protection des données (RGPD) ' +
+      'et à la loi Informatique et Libertés.</p>');
+
+    h.push('<h2>Responsable du traitement</h2><p>' + (editeur ? esc(editeur) : trou('éditeur du site')) +
+      (adresseEditeur(d) ? ', ' + esc(adresseEditeur(d)) : '') + '.<br>Contact : ' +
+      (email ? '<a href="mailto:' + esc(email) + '">' + esc(email) + '</a>' : trou('e-mail de contact')) + '</p>');
+    if (val(d, 'dpo')) h.push('<p>Délégué à la protection des données : ' + esc(val(d, 'dpo')) + '</p>');
+
+    var lignes = [];
+    if (d.d_contact) lignes.push(['Répondre à vos messages (formulaire de contact)', 'Nom, e-mail, contenu du message', 'Intérêt légitime à répondre aux demandes', 'Le temps de traiter la demande, puis 3 ans maximum']);
+    if (d.d_newsletter) lignes.push(['Envoyer la newsletter', 'Adresse e-mail', 'Consentement', 'Jusqu’à la désinscription (lien dans chaque envoi)']);
+    if (d.d_comptes) lignes.push(['Gérer votre compte client', 'Identité, e-mail, identifiants, historique', 'Exécution du contrat', 'Jusqu’à la suppression du compte, ou 3 ans après la dernière activité']);
+    if (d.d_commandes) lignes.push(['Traiter et facturer vos commandes', 'Identité, adresses, contenu des commandes', 'Exécution du contrat et obligations légales', 'Durée de la relation commerciale ; pièces comptables conservées 10 ans']);
+    if (cats.some(function (c) { return c.id === 'mesure-audience'; })) lignes.push(['Mesurer l’audience du site', 'Pages vues, appareil, identifiants de cookies', 'Consentement', 'Cookies : 13 mois maximum ; données : 25 mois maximum']);
+    if (cats.some(function (c) { return c.id === 'publicite'; })) lignes.push(['Publicité et mesure des campagnes', 'Identifiants de cookies, interactions avec les publicités', 'Consentement', 'Cookies : 13 mois maximum']);
+
+    h.push('<h2>Données collectées et finalités</h2>');
+    if (lignes.length) {
+      h.push('<table><thead><tr><th>Finalité</th><th>Données</th><th>Base légale</th><th>Durée de conservation</th></tr></thead><tbody>' +
+        lignes.map(function (l) { return '<tr><td>' + l.map(esc).join('</td><td>') + '</td></tr>'; }).join('') + '</tbody></table>');
+    } else {
+      h.push('<p>Le site ne collecte pas de données personnelles par formulaire.</p>');
+    }
+    h.push('<p>Lors de votre visite, des données techniques (adresse IP, type de navigateur) sont traitées par notre hébergeur ' +
+      'pour assurer le fonctionnement et la sécurité du site.</p>');
+
+    h.push('<h2>Destinataires</h2><p>Vos données sont destinées à ' + (editeur ? esc(editeur) : 'l’éditeur du site') +
+      '. Elles peuvent aussi être traitées par les prestataires suivants, pour notre compte ou pour leurs propres services :</p><ul>' +
+      '<li>notre hébergeur' + (val(d, 'heb_nom') ? ' (' + esc(val(d, 'heb_nom')) + ')' : '') + ' ;</li>' +
+      svc.map(function (s) { return '<li>' + esc(s.nom) + ' (' + esc(s.fournisseur) + ') ;</li>'; }).join('') +
+      '</ul><p>Vos données ne sont jamais vendues.</p>');
+
+    var heb = HEBERGEURS[d.heb_preset];
+    var horsUE = svc.some(function (s) { return s.horsUE; }) || (heb && heb.horsUE);
+    if (horsUE) {
+      h.push('<h2>Transferts hors de l’Union européenne</h2><p>Certains prestataires cités ci-dessus peuvent traiter des données ' +
+        'en dehors de l’Union européenne, notamment aux États-Unis. Ces transferts sont encadrés par les garanties prévues par le RGPD ' +
+        '(décision d’adéquation de la Commission européenne ou clauses contractuelles types).</p>');
+    }
+
+    h.push('<h2>Cookies et traceurs</h2>');
+    if (cats.length) {
+      h.push('<p>Le site utilise des cookies strictement nécessaires à son fonctionnement (dont la mémorisation de vos choix), ' +
+        'qui ne demandent pas votre consentement. Les autres traceurs ne sont déposés qu’avec votre accord :</p><ul>' +
+        cats.map(function (c) {
+          return '<li><strong>' + esc(c.nom) + '</strong> : ' + esc(CATEGORIES[c.id].description) + ' Services : ' +
+            c.services.map(function (s) { return esc(s.nom); }).join(', ') + '.</li>';
+        }).join('') + '</ul>' +
+        '<p>Votre choix est conservé 6 mois. Vous pouvez le modifier à tout moment grâce au bouton « Cookies » affiché en bas des pages ' +
+        'ou au lien « Gérer les cookies ». Refuser ces cookies n’empêche pas d’utiliser le site.</p>');
+    } else {
+      h.push('<p>Le site n’utilise que des cookies strictement nécessaires à son fonctionnement. Ils ne demandent pas votre consentement.</p>');
+    }
+
+    h.push('<h2>Vos droits</h2><p>Vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation, ' +
+      'd’opposition et de portabilité de vos données, ainsi que du droit de retirer votre consentement à tout moment et de définir ' +
+      'des directives sur le sort de vos données après votre décès.</p><p>Pour exercer ces droits, écrivez à ' +
+      (email ? '<a href="mailto:' + esc(email) + '">' + esc(email) + '</a>' : trou('e-mail de contact')) +
+      '. Nous vous répondrons dans un délai d’un mois.</p>');
+
+    h.push('<h2>Réclamation</h2><p>Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL ' +
+      '(<a href="https://www.cnil.fr">www.cnil.fr</a>).</p>');
+
+    h.push('<p><em>Dernière mise à jour : ' + aujourdhui() + '</em></p>');
+    return h.join('\n');
+  }
+
+  /* ================= Bandeau ================= */
+
+  function configBandeau(d) {
+    var c = {
+      nomSite: nomSite(d) === 'ce site' ? 'Ce site' : nomSite(d),
+      politiqueUrl: lienPolitique(d),
+      couleur: /^#[0-9a-f]{3,8}$/i.test(val(d, 'couleur')) ? val(d, 'couleur') : '#1f3fbf',
+      categories: categoriesChoisies(d).map(function (k) {
+        return { id: k.id, nom: k.nom, description: k.description, cookies: k.cookies };
+      })
+    };
+    return c;
+  }
+
+  function codeBandeau(d) {
+    return '<!-- Kit Légal Web : bandeau cookies (à placer juste avant </body>) -->\n' +
+      '<script>\nwindow.KitConsentConfig = ' + JSON.stringify(configBandeau(d), null, 2).replace(/<\//g, '<\\/') + ';\n<\/script>\n' +
+      '<script>\n' + LIB.trim() + '\n<\/script>';
+  }
+
+  function codeServices(d) {
+    return servicesChoisis(d).map(function (s) { return s.balise; }).join('\n\n');
+  }
+
+  function pageDemo(d) {
+    var c = configBandeau(d);
+    c.politiqueUrl = '';
+    var exempleVideo = d.s_youtube || d.s_maps
+      ? '<div style="max-width:520px"><iframe data-consent="contenus-tiers" data-src="about:blank" style="width:100%;height:200px;border:0;background:#ddd" title="Contenu externe"></iframe></div>'
+      : '';
+    return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:24px;color:#1b1b1f;background:#fafafa}' +
+      'h1{font-size:22px;margin:0 0 6px}p{color:#555;margin:0 0 14px}</style></head><body>' +
+      '<h1>' + esc(c.nomSite) + '</h1><p>Aperçu du bandeau tel qu’il apparaîtra sur votre site.</p>' + exempleVideo +
+      '<script>window.KitConsentConfig=' + JSON.stringify(c).replace(/<\//g, '<\\/') + ';<\/script><script>' + LIB + '<\/script></body></html>';
+  }
+
+  function pageComplete(titre, corps) {
+    return '<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<title>' + esc(titre) + '</title>\n<style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#1b1b1f}' +
+      'table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}</style>\n</head>\n<body>\n' +
+      corps + '\n</body>\n</html>\n';
+  }
+
+  /* ================= Rendu ================= */
+
+  var sorties = {};
+  var minuterie = null;
+
+  function majVisibilite(d) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pour]'), function (el) {
+      el.hidden = el.getAttribute('data-pour') !== d.editeur_type;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pas-pour]'), function (el) {
+      el.hidden = el.getAttribute('data-pas-pour') === d.editeur_type;
+    });
+    document.getElementById('heb-note').hidden = !d.heb_preset;
+  }
+
+  function rendre() {
+    var d = lire();
+    majVisibilite(d);
+    try { localStorage.setItem(CLE, JSON.stringify(d)); } catch (e) { /* stockage indisponible */ }
+
+    sorties.mentions = mentions(d);
+    sorties.confid = confidentialite(d);
+    sorties.bandeau = codeBandeau(d);
+    sorties.services = codeServices(d);
+
+    document.getElementById('ap-mentions').innerHTML = sorties.mentions;
+    document.getElementById('ap-confid').innerHTML = sorties.confid;
+
+    var m = manquants(d);
+    document.getElementById('verif').innerHTML = m.length
+      ? '<div class="manque"><strong>' + m.length + ' information' + (m.length > 1 ? 's' : '') + ' à compléter</strong> (surlignées en jaune dans le texte) :<ul>' +
+        m.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'
+      : '<div class="complet">Toutes les informations obligatoires sont renseignées.</div>';
+
+    var aBandeau = categoriesChoisies(d).length > 0;
+    document.getElementById('bandeau-vide').hidden = aBandeau;
+    document.getElementById('bandeau-plein').hidden = !aBandeau;
+    document.getElementById('code-bandeau').value = sorties.bandeau;
+    document.getElementById('code-services').value = sorties.services;
+
+    clearTimeout(minuterie);
+    minuterie = setTimeout(function () { if (aBandeau) document.getElementById('demo').srcdoc = pageDemo(d); }, 400);
+  }
+
+  /* ================= Interactions ================= */
+
+  form.addEventListener('input', rendre);
+  form.addEventListener('change', function (e) {
+    if (e.target.name === 'heb_preset' && HEBERGEURS[e.target.value]) {
+      var h = HEBERGEURS[e.target.value];
+      form.heb_nom.value = h.nom; form.heb_adresse.value = h.adresse; form.heb_tel.value = h.tel;
+    }
+    rendre();
+  });
+
+  document.getElementById('exemple').addEventListener('click', function () {
+    remplir(EXEMPLE);
+    var h = HEBERGEURS[EXEMPLE.heb_preset];
+    form.heb_nom.value = h.nom; form.heb_adresse.value = h.adresse; form.heb_tel.value = h.tel;
+    rendre();
+  });
+  document.getElementById('effacer').addEventListener('click', function () {
+    remplir({}); rendre();
+  });
+  document.getElementById('rejouer').addEventListener('click', function () {
+    var f = document.getElementById('demo'); f.srcdoc = pageDemo(lire());
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-onglet]'), function (b) {
+    b.addEventListener('click', function () {
+      var cible = b.getAttribute('data-onglet');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-onglet]'), function (x) {
+        x.setAttribute('aria-selected', String(x === b));
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-panneau]'), function (p) {
+        p.hidden = p.getAttribute('data-panneau') !== cible;
+      });
+    });
+  });
+
+  function signaler(bouton, texte) {
+    var s = bouton.parentNode.querySelector('.statut');
+    if (!s) return;
+    s.textContent = texte;
+    setTimeout(function () { s.textContent = ''; }, 2500);
+  }
+
+  function copier(texte, bouton) {
+    function secours() {
+      var t = document.createElement('textarea');
+      t.value = texte; t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(t);
+      signaler(bouton, ok ? 'Copié !' : 'Copie impossible : sélectionnez le texte à la main.');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texte).then(function () { signaler(bouton, 'Copié !'); }, secours);
+    } else secours();
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copier]');
+    if (b) { copier(sorties[b.getAttribute('data-copier')], b); return; }
+    var t = e.target.closest('[data-telecharger]');
+    if (t) {
+      var k = t.getAttribute('data-telecharger');
+      var titre = k === 'mentions' ? 'Mentions légales' : 'Politique de confidentialité';
+      var nom = k === 'mentions' ? 'mentions-legales.html' : 'politique-de-confidentialite.html';
+      var blob = new Blob([pageComplete(titre, sorties[k])], { type: 'text/html;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = nom;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      signaler(t, 'Téléchargement lancé');
+    }
+  });
+
+  /* ================= Démarrage ================= */
+
+  var sauvegarde = null;
+  try { sauvegarde = JSON.parse(localStorage.getItem(CLE)); } catch (e) { sauvegarde = null; }
+  if (sauvegarde) remplir(sauvegarde);
+  rendre();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "kit-legal-web",
+  "version": "1.0.0",
+  "description": "Mentions légales, politique de confidentialité et bandeau cookies conformes aux règles françaises (LCEN, RGPD, CNIL). Sans dépendance.",
+  "main": "kit-consent.js",
+  "files": ["kit-consent.js", "index.html", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "node build.js"
+  },
+  "keywords": ["rgpd", "cookies", "cnil", "consentement", "mentions-legales", "lcen", "gdpr", "cookie-banner", "francais"],
+  "author": "Nassih",
+  "license": "MIT"
+}

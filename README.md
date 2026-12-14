@@ -1,0 +1,129 @@
+# Kit Légal Web
+
+**Mentions légales, politique de confidentialité et bandeau cookies pour votre site, en quelques minutes.**
+Gratuit, open source, sans inscription. Rien n'est envoyé : tout est généré dans votre navigateur.
+
+👉 **Essayer en ligne :** https://nassih38.github.io/kit-legal-web/
+
+---
+
+## Pourquoi ce projet ?
+
+Tout site accessible au public en France doit afficher des mentions légales (loi LCEN), et la plupart doivent aussi expliquer comment ils traitent les données personnelles (RGPD). Dès qu'un site utilise Google Analytics, une vidéo YouTube ou un pixel publicitaire, il lui faut un bandeau de consentement qui respecte les règles de la CNIL : **refuser doit être aussi simple qu'accepter**.
+
+Les solutions existantes sont souvent payantes, lourdes, en anglais, ou affichent un bandeau qui pousse à tout accepter. Kit Légal Web fait l'essentiel, en français, sans dépendance et sans abonnement.
+
+## Ce que fait le kit
+
+| Outil | Ce que vous obtenez |
+|---|---|
+| **Mentions légales** | Page adaptée à votre statut : société, entreprise individuelle / micro-entreprise, association ou particulier. Les informations manquantes sont surlignées. |
+| **Politique de confidentialité** | Finalités, bases légales, durées de conservation, destinataires, transferts hors UE, cookies et droits des personnes, selon les services que vous cochez. |
+| **Bandeau cookies** | Un script léger (environ 12 Ko non minifié, aucune dépendance) avec « Tout refuser », « Personnaliser » et « Tout accepter » au même niveau. |
+
+### Le bandeau en détail
+
+- Boutons « Tout refuser » et « Tout accepter » de même taille et même style.
+- Aucun traceur avant le consentement : les scripts et vidéos tiers restent bloqués.
+- Choix conservé 6 mois (durée recommandée par la CNIL), puis redemandé.
+- Choix par catégorie : mesure d'audience, publicité, contenus externes.
+- Bouton « Cookies » flottant et lien « Gérer les cookies » pour changer d'avis à tout moment.
+- En cas de retrait du consentement, les cookies concernés sont supprimés et la page est rechargée.
+- Les vidéos YouTube et cartes Google Maps bloquées affichent un encart « Autoriser et afficher ».
+- Accessible au clavier, compatible mode sombre.
+
+## Utilisation
+
+### 1. Générer vos textes
+
+Ouvrez le générateur (en ligne ou `index.html` sur votre ordinateur), remplissez le formulaire, puis copiez ou téléchargez chaque document.
+
+### 2. Installer le bandeau
+
+Collez le code fourni par le générateur juste avant `</body>`, sur toutes les pages. Il ressemble à ceci :
+
+```html
+<script>
+window.KitConsentConfig = {
+  nomSite: "Boulangerie Martin",
+  politiqueUrl: "/politique-de-confidentialite.html",
+  couleur: "#8a3b12",
+  categories: [
+    { id: "mesure-audience", nom: "Mesure d'audience", description: "…", cookies: ["_ga", "_gid"] }
+  ]
+};
+</script>
+<script src="kit-consent.js"></script>
+```
+
+### 3. Bloquer les services tiers jusqu'au consentement
+
+Ajoutez `type="text/plain"` et `data-consent="<catégorie>"` à vos scripts :
+
+```html
+<script type="text/plain" data-consent="mesure-audience" async
+        src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+```
+
+Pour une vidéo ou une carte, remplacez `src` par `data-src` :
+
+```html
+<iframe data-consent="contenus-tiers"
+        data-src="https://www.youtube-nocookie.com/embed/VIDEO_ID"></iframe>
+```
+
+Et ajoutez un lien dans votre pied de page :
+
+```html
+<a href="#" data-kc-ouvrir>Gérer les cookies</a>
+```
+
+### API JavaScript
+
+```js
+KitConsent.ouvrir();                     // rouvre le panneau de choix
+KitConsent.choix();                      // { "mesure-audience": true, … } ou null
+KitConsent.accepte('mesure-audience');   // true / false
+KitConsent.reinitialiser();              // efface le choix et recharge la page
+
+document.addEventListener('kitconsent:change', (e) => console.log(e.detail.choix));
+```
+
+### Options de configuration
+
+| Option | Par défaut | Rôle |
+|---|---|---|
+| `nomSite` | `"Ce site"` | Nom affiché dans le bandeau |
+| `politiqueUrl` | aucun | Lien « En savoir plus » |
+| `couleur` | `#1f3fbf` | Couleur des boutons |
+| `categories` | `[]` | Catégories soumises au consentement (`id`, `nom`, `description`, `cookies`) |
+| `dureeJours` | `182` | Durée de conservation du choix |
+| `boutonFlottant` | `true` | Affiche le bouton « Cookies » |
+| `titre`, `texte`, `texteBouton` | textes par défaut | Personnalisation des textes |
+| `cleStockage` | `"kit-consent"` | Clé utilisée dans le `localStorage` |
+
+## Développement
+
+Aucune dépendance. Il faut seulement Node.js pour assembler la page.
+
+```bash
+node build.js
+```
+
+- `src/kit-consent.js` : le bandeau (ES5, compatible avec les vieux navigateurs)
+- `src/app.html` : le générateur
+- `build.js` : insère le bandeau dans le générateur et produit `index.html` et `kit-consent.js` à la racine
+
+Ouvrez ensuite `index.html` dans un navigateur. La page `exemples/site-exemple.html` montre une intégration complète.
+
+## Limites
+
+Kit Légal Web est **une aide à la rédaction, pas un conseil juridique**. Il ne génère pas de conditions générales de vente et ne couvre pas tous les cas particuliers (professions réglementées, données de santé, mineurs, etc.). Relisez toujours les textes générés et, en cas de doute, consultez un professionnel du droit ou la documentation de la [CNIL](https://www.cnil.fr).
+
+## Contribuer
+
+Les corrections juridiques, les nouveaux hébergeurs, les nouveaux services et les traductions sont les bienvenus. Voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+[MIT](LICENSE) © 2026 Nassih
