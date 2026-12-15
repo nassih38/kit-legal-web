@@ -202,12 +202,17 @@
       <div class="coches">
         <label><input type="checkbox" name="s_ga"> Google Analytics</label>
         <label><input type="checkbox" name="s_matomo"> Matomo</label>
+        <label><input type="checkbox" name="s_clarity"> Microsoft Clarity</label>
+        <label><input type="checkbox" name="s_hotjar"> Hotjar</label>
         <label><input type="checkbox" name="s_meta"> Pixel Meta (Facebook)</label>
         <label><input type="checkbox" name="s_gads"> Google Ads</label>
+        <label><input type="checkbox" name="s_linkedin"> LinkedIn Insight Tag</label>
         <label><input type="checkbox" name="s_youtube"> Vidéos YouTube</label>
+        <label><input type="checkbox" name="s_vimeo"> Vidéos Vimeo</label>
         <label><input type="checkbox" name="s_maps"> Google Maps</label>
       </div>
       <p class="note">Par prudence, tous ces services sont soumis au consentement. Matomo peut en être exempté s'il est configuré selon les conditions de la CNIL.</p>
+      <p class="note">Avec Google Analytics ou Google Ads, le bandeau envoie aussi les signaux du Google Consent Mode v2.</p>
       <div class="deux">
         <label class="champ"><span>E-mail pour les demandes RGPD</span><input type="email" name="rgpd_email" placeholder="Par défaut : l'e-mail de contact"></label>
         <label class="champ"><span>Délégué à la protection des données (facultatif)</span><input type="text" name="dpo" placeholder="Nom et e-mail du DPO"></label>
@@ -301,7 +306,7 @@
 })(typeof window !== 'undefined' ? window : this, function (w) {
   'use strict';
 
-  var VERSION_LIB = '1.2.0';
+  var VERSION_LIB = '1.3.0';
 
   // Rendu côté serveur (Next.js, Nuxt…) : pas de navigateur, on renvoie une API inerte.
   if (!w || !w.document) {
@@ -414,7 +419,39 @@
 
   // Scripts bloqués : balise script avec type="text/plain" et data-consent="mesure-audience"
   // Contenus bloqués : iframe avec data-consent="contenus-tiers" et data-src="…" (au lieu de src)
+  /* ---------- Google Consent Mode v2 ---------- */
+
+  // Une catégorie peut déclarer les signaux Google qu'elle autorise, par exemple
+  // { id: 'mesure-audience', google: ['analytics_storage'] }. Le bandeau envoie alors
+  // « default » (tout refusé) puis « update » selon les choix, avant d'activer les balises.
+  var defautGoogleEnvoye = false;
+
+  function typesGoogle() {
+    var types = [];
+    CATS.forEach(function (c) {
+      (c.google || []).forEach(function (t) { if (types.indexOf(t) < 0) types.push(t); });
+    });
+    return types;
+  }
+
+  function gtagConsent(action, choix) {
+    var types = typesGoogle();
+    if (!types.length) return;
+    var signaux = {};
+    types.forEach(function (t) {
+      var accorde = !!choix && CATS.some(function (c) {
+        return choix[c.id] && (c.google || []).indexOf(t) >= 0;
+      });
+      signaux[t] = accorde ? 'granted' : 'denied';
+    });
+    w.dataLayer = w.dataLayer || [];
+    // gtag.js attend un objet « arguments », pas un tableau.
+    (function () { w.dataLayer.push(arguments); })('consent', action, signaux);
+  }
+
   function appliquer(choix) {
+    if (!defautGoogleEnvoye) { defautGoogleEnvoye = true; gtagConsent('default', null); }
+    gtagConsent('update', choix);
     var scripts = d.querySelectorAll('script[type="text/plain"][data-consent]');
     Array.prototype.forEach.call(scripts, function (s) {
       if (!choix[s.getAttribute('data-consent')] || s.getAttribute('data-kc-actif')) return;
@@ -699,16 +736,24 @@
   };
 
   var SERVICES = {
-    s_ga: { nom: 'Google Analytics', cat: 'mesure-audience', fournisseur: 'Google', horsUE: true, cookies: ['_ga', '_gid', '_gat'],
+    s_ga: { nom: 'Google Analytics', cat: 'mesure-audience', fournisseur: 'Google', horsUE: true, cookies: ['_ga', '_gid', '_gat'], google: ['analytics_storage'],
       balise: '<!-- Google Analytics -->\n<script type="text/plain" data-consent="mesure-audience" async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"><\/script>\n<script type="text/plain" data-consent="mesure-audience">\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag(\'js\', new Date());\n  gtag(\'config\', \'G-XXXXXXXXXX\');\n<\/script>' },
     s_matomo: { nom: 'Matomo', cat: 'mesure-audience', fournisseur: 'Matomo (outil de statistiques)', horsUE: false, cookies: ['_pk_'],
       balise: '<!-- Matomo -->\n<script type="text/plain" data-consent="mesure-audience">\n  var _paq = window._paq = window._paq || [];\n  _paq.push([\'trackPageView\']);\n  _paq.push([\'enableLinkTracking\']);\n  (function() {\n    var u = \'https://VOTRE-MATOMO.EXEMPLE/\';\n    _paq.push([\'setTrackerUrl\', u + \'matomo.php\']);\n    _paq.push([\'setSiteId\', \'1\']);\n    var g = document.createElement(\'script\');\n    g.async = true; g.src = u + \'matomo.js\';\n    document.head.appendChild(g);\n  })();\n<\/script>' },
+    s_clarity: { nom: 'Microsoft Clarity', cat: 'mesure-audience', fournisseur: 'Microsoft', horsUE: true, cookies: ['_clck', '_clsk'],
+      balise: '<!-- Microsoft Clarity : remplacez VOTRE_ID_CLARITY -->\n<script type="text/plain" data-consent="mesure-audience">\n  (function(c,l,a,r,i,t,y){\n    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};\n    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;\n    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);\n  })(window, document, "clarity", "script", "VOTRE_ID_CLARITY");\n<\/script>' },
+    s_hotjar: { nom: 'Hotjar', cat: 'mesure-audience', fournisseur: 'Hotjar (Contentsquare)', horsUE: false, cookies: ['_hj'],
+      balise: '<!-- Hotjar : remplacez VOTRE_ID_HOTJAR (un nombre) -->\n<script type="text/plain" data-consent="mesure-audience">\n  (function(h,o,t,j,a,r){\n    h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};\n    h._hjSettings={hjid:VOTRE_ID_HOTJAR,hjsv:6};\n    a=o.getElementsByTagName(\'head\')[0];\n    r=o.createElement(\'script\');r.async=1;\n    r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;\n    a.appendChild(r);\n  })(window,document,\'https://static.hotjar.com/c/hotjar-\',\'.js?sv=\');\n<\/script>' },
     s_meta: { nom: 'Pixel Meta (Facebook)', nomEn: 'Meta Pixel (Facebook)', cat: 'publicite', fournisseur: 'Meta', horsUE: true, cookies: ['_fbp', '_fbc'],
       balise: '<!-- Pixel Meta -->\n<script type="text/plain" data-consent="publicite">\n  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?\n  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;\n  n.push=n;n.loaded=!0;n.version=\'2.0\';n.queue=[];t=b.createElement(e);t.async=!0;\n  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,\n  document,\'script\',\'https://connect.facebook.net/fr_FR/fbevents.js\');\n  fbq(\'init\', \'VOTRE_ID_PIXEL\');\n  fbq(\'track\', \'PageView\');\n<\/script>' },
-    s_gads: { nom: 'Google Ads', cat: 'publicite', fournisseur: 'Google', horsUE: true, cookies: ['_gcl'],
+    s_gads: { nom: 'Google Ads', cat: 'publicite', fournisseur: 'Google', horsUE: true, cookies: ['_gcl'], google: ['ad_storage', 'ad_user_data', 'ad_personalization'],
       balise: '<!-- Google Ads -->\n<script type="text/plain" data-consent="publicite" async src="https://www.googletagmanager.com/gtag/js?id=AW-XXXXXXXXX"><\/script>\n<script type="text/plain" data-consent="publicite">\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag(\'js\', new Date());\n  gtag(\'config\', \'AW-XXXXXXXXX\');\n<\/script>' },
+    s_linkedin: { nom: 'LinkedIn Insight Tag', cat: 'publicite', fournisseur: 'LinkedIn', horsUE: true, cookies: ['li_', '_gcl'],
+      balise: '<!-- LinkedIn Insight Tag : remplacez VOTRE_ID_PARTENAIRE -->\n<script type="text/plain" data-consent="publicite">\n  _linkedin_partner_id = "VOTRE_ID_PARTENAIRE";\n  window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];\n  window._linkedin_data_partner_ids.push(_linkedin_partner_id);\n  (function(l) {\n    if (!l) { window.lintrk = function(a,b){ window.lintrk.q.push([a,b]); }; window.lintrk.q = []; }\n    var s = document.getElementsByTagName("script")[0];\n    var b = document.createElement("script");\n    b.type = "text/javascript"; b.async = true;\n    b.src = "https://snap.licdn.com/li.lms-analytics/insight.min.js";\n    s.parentNode.insertBefore(b, s);\n  })(window.lintrk);\n<\/script>' },
     s_youtube: { nom: 'YouTube', cat: 'contenus-tiers', fournisseur: 'Google', horsUE: true, cookies: [],
       balise: '<!-- Vidéo YouTube : remplacez VIDEO_ID -->\n<iframe data-consent="contenus-tiers" data-src="https://www.youtube-nocookie.com/embed/VIDEO_ID"\n  width="560" height="315" title="Vidéo" allowfullscreen></iframe>' },
+    s_vimeo: { nom: 'Vimeo', cat: 'contenus-tiers', fournisseur: 'Vimeo', horsUE: true, cookies: [],
+      balise: '<!-- Vidéo Vimeo : remplacez VIDEO_ID (dnt=1 limite le suivi) -->\n<iframe data-consent="contenus-tiers" data-src="https://player.vimeo.com/video/VIDEO_ID?dnt=1"\n  width="560" height="315" title="Vidéo" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>' },
     s_maps: { nom: 'Google Maps', cat: 'contenus-tiers', fournisseur: 'Google', horsUE: true, cookies: [],
       balise: '<!-- Carte Google Maps : collez l’URL d’intégration fournie par Google -->\n<iframe data-consent="contenus-tiers" data-src="https://www.google.com/maps/embed?pb=VOTRE_CARTE"\n  width="600" height="400" style="border:0" title="Carte" loading="lazy"></iframe>' }
   };
@@ -786,6 +831,8 @@
     'Services tiers intégrés': 'Embedded third-party services',
     'Pixel Meta (Facebook)': 'Meta Pixel (Facebook)',
     'Vidéos YouTube': 'YouTube videos',
+    'Vidéos Vimeo': 'Vimeo videos',
+    'Avec Google Analytics ou Google Ads, le bandeau envoie aussi les signaux du Google Consent Mode v2.': 'With Google Analytics or Google Ads, the banner also sends Google Consent Mode v2 signals.',
     'Par prudence, tous ces services sont soumis au consentement. Matomo peut en être exempté s\'il est configuré selon les conditions de la CNIL.': 'To be safe, all these services require consent. Matomo can be exempt if it is configured according to the CNIL’s conditions.',
     'E-mail pour les demandes RGPD': 'Email for GDPR requests',
     'Délégué à la protection des données (facultatif)': 'Data protection officer (optional)',
@@ -938,12 +985,17 @@
       .map(function (id) {
         var svc = servicesChoisis(d).filter(function (s) { return s.cat === id; });
         var cookies = [];
-        svc.forEach(function (s) { cookies = cookies.concat(s.cookies); });
+        var google = [];
+        svc.forEach(function (s) {
+          s.cookies.forEach(function (c) { if (cookies.indexOf(c) < 0) cookies.push(c); });
+          (s.google || []).forEach(function (t) { if (google.indexOf(t) < 0) google.push(t); });
+        });
         return {
           id: id,
           nom: CATEGORIES[id].nom,
           description: CATEGORIES[id].description + ' Services : ' + svc.map(function (s) { return s.nom; }).join(', ') + '.',
           cookies: cookies,
+          google: google,
           services: svc
         };
       });
@@ -1155,13 +1207,14 @@
       politiqueUrl: lienPolitique(d),
       couleur: /^#[0-9a-f]{3,8}$/i.test(val(d, 'couleur')) ? val(d, 'couleur') : '#1f3fbf',
       categories: categoriesChoisies(d).map(function (k) {
-        if (!en) return { id: k.id, nom: k.nom, description: k.description, cookies: k.cookies };
-        return {
+        var cat = en ? {
           id: k.id,
           nom: CATEGORIES_EN[k.id].nom,
           description: CATEGORIES_EN[k.id].description + ' Services: ' + k.services.map(function (s) { return s.nomEn || s.nom; }).join(', ') + '.',
           cookies: k.cookies
-        };
+        } : { id: k.id, nom: k.nom, description: k.description, cookies: k.cookies };
+        if (k.google.length) cat.google = k.google;
+        return cat;
       })
     };
     return c;
@@ -1182,7 +1235,7 @@
   function pageDemo(d) {
     var c = configBandeau(d);
     c.politiqueUrl = '';
-    var exempleVideo = d.s_youtube || d.s_maps
+    var exempleVideo = d.s_youtube || d.s_vimeo || d.s_maps
       ? '<div style="max-width:520px"><iframe data-consent="contenus-tiers" data-src="about:blank" style="width:100%;height:200px;border:0;background:#ddd" title="Contenu externe"></iframe></div>'
       : '';
     var intro = c.langue === 'en' ? 'Preview of the banner as it will appear on your site.' : 'Aperçu du bandeau tel qu’il apparaîtra sur votre site.';

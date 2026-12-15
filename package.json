@@ -1,6 +1,6 @@
 {
   "name": "kit-legal-web",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Bandeau cookies conforme CNIL (RGPD), léger et sans dépendance, plus un générateur de mentions légales et de politique de confidentialité pour les sites français.",
   "main": "kit-consent.js",
   "types": "kit-consent.d.ts",
@@ -25,7 +25,8 @@
   ],
   "sideEffects": true,
   "scripts": {
-    "build": "node build.js"
+    "build": "node build.js",
+    "test": "node --test \"test/*.test.js\""
   },
   "keywords": [
     "rgpd",
@@ -53,6 +54,7 @@
     "url": "https://github.com/nassih38/kit-legal-web/issues"
   },
   "devDependencies": {
-    "terser": "^5.36.0"
+    "playwright": "1.66.0",
+    "terser": "5.51.4"
   }
 }

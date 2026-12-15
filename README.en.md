@@ -5,7 +5,7 @@ Free, open source, no sign-up. Nothing is sent anywhere: everything is generated
 
 👉 **Try it online:** https://nassih38.github.io/kit-legal-web/#en
 
-[![version](https://img.shields.io/github/v/release/nassih38/kit-legal-web)](https://github.com/nassih38/kit-legal-web/releases) [![jsDelivr](https://data.jsdelivr.com/v1/package/gh/nassih38/kit-legal-web/badge)](https://www.jsdelivr.com/package/gh/nassih38/kit-legal-web) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![version](https://img.shields.io/github/v/release/nassih38/kit-legal-web)](https://github.com/nassih38/kit-legal-web/releases) [![jsDelivr](https://data.jsdelivr.com/v1/package/gh/nassih38/kit-legal-web/badge)](https://www.jsdelivr.com/package/gh/nassih38/kit-legal-web) [![tests](https://github.com/nassih38/kit-legal-web/actions/workflows/tests.yml/badge.svg)](https://github.com/nassih38/kit-legal-web/actions/workflows/tests.yml) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 🇫🇷 *Version française : [README.md](README.md).*
 
@@ -35,7 +35,8 @@ The generator interface is available in French and English. The legal notice and
 - Per-category choices: analytics, advertising, external content.
 - Floating "Cookies" button and a "Manage cookies" link to change your mind at any time.
 - When consent is withdrawn, the related cookies are deleted and the page reloads.
-- Blocked YouTube videos and Google Maps show an "Allow and show" placeholder.
+- Blocked YouTube and Vimeo videos and Google Maps show an "Allow and show" placeholder.
+- Google Consent Mode v2 support: consent signals are sent to Google Analytics and Google Ads.
 - Keyboard accessible, dark mode friendly.
 
 ## Usage
@@ -66,7 +67,7 @@ window.KitConsentConfig = {
 #### With npm (React, Vue, Svelte, Astro, Next.js…)
 
 ```bash
-npm install github:nassih38/kit-legal-web#v1.2.0
+npm install github:nassih38/kit-legal-web#v1.3.0
 ```
 
 ```js
@@ -134,25 +135,47 @@ document.addEventListener('kitconsent:change', (e) => console.log(e.detail.choix
 | `nomSite` | `"Ce site"` / `"This website"` | Site name shown in the banner |
 | `politiqueUrl` | none | "Learn more" link |
 | `couleur` | `#1f3fbf` | Button color |
-| `categories` | `[]` | Categories that require consent (`id`, `nom`, `description`, `cookies`) |
+| `categories` | `[]` | Categories that require consent (`id`, `nom`, `description`, `cookies`, `google`) |
 | `dureeJours` | `182` | How long the choice is kept, in days |
 | `boutonFlottant` | `true` | Shows the floating "Cookies" button |
 | `titre`, `texte`, `texteBouton` | default texts | Custom texts |
 | `cleStockage` | `"kit-consent"` | `localStorage` key |
+
+### Google Consent Mode v2
+
+Google requires Consent Mode v2 signals to use Google Ads with visitors in Europe. Add to each category the signals it grants:
+
+```js
+categories: [
+  { id: 'mesure-audience', nom: 'Analytics', cookies: ['_ga'], google: ['analytics_storage'] },
+  { id: 'publicite', nom: 'Advertising', cookies: ['_gcl'], google: ['ad_storage', 'ad_user_data', 'ad_personalization'] }
+]
+```
+
+The banner sends `consent default` (everything denied), then `consent update` based on the visitor's choices, **before** activating the blocked Google tags. The generator adds these signals automatically when you tick Google Analytics or Google Ads.
+
+Google tags stay blocked until consent ("basic" mode), which matches the CNIL's position.
+
+## Services supported by the generator
+
+Google Analytics, Matomo, Microsoft Clarity, Hotjar, Meta Pixel (Facebook), Google Ads, LinkedIn Insight Tag, YouTube and Vimeo videos, Google Maps. For any other service, add `type="text/plain"` and `data-consent="<category>"` to its tag.
 
 ## Development
 
 The kit has no dependencies. To work on it, you need Node.js:
 
 ```bash
-npm install     # installs terser, for the minified version
-node build.js
+npm install                       # dev tools (terser, Playwright)
+npx playwright install chromium   # browser for the tests
+node build.js                     # builds index.html, kit-consent.js and kit-consent.min.js
+npm test                          # runs the tests
 ```
 
 - `src/kit-consent.js`: the banner (ES5, works in old browsers)
 - `src/app.html`: the generator
 - `build.js`: inserts the banner into the generator and outputs `index.html`, `kit-consent.js` and `kit-consent.min.js` at the root
 - `kit-consent.d.ts`: TypeScript types
+- `test/`: automated tests, run on GitHub on every change
 
 ## Limits
 

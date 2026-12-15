@@ -5,7 +5,7 @@ Gratuit, open source, sans inscription. Rien n'est envoyé : tout est généré 
 
 👉 **Essayer en ligne :** https://nassih38.github.io/kit-legal-web/
 
-[![version](https://img.shields.io/github/v/release/nassih38/kit-legal-web?label=version)](https://github.com/nassih38/kit-legal-web/releases) [![jsDelivr](https://data.jsdelivr.com/v1/package/gh/nassih38/kit-legal-web/badge)](https://www.jsdelivr.com/package/gh/nassih38/kit-legal-web) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+[![version](https://img.shields.io/github/v/release/nassih38/kit-legal-web?label=version)](https://github.com/nassih38/kit-legal-web/releases) [![jsDelivr](https://data.jsdelivr.com/v1/package/gh/nassih38/kit-legal-web/badge)](https://www.jsdelivr.com/package/gh/nassih38/kit-legal-web) [![tests](https://github.com/nassih38/kit-legal-web/actions/workflows/tests.yml/badge.svg)](https://github.com/nassih38/kit-legal-web/actions/workflows/tests.yml) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 🇬🇧 *English version of this README: [README.en.md](README.en.md). The generator interface and the cookie banner are available in English.*
 
@@ -33,7 +33,8 @@ Les solutions existantes sont souvent payantes, lourdes, en anglais, ou affichen
 - Choix par catégorie : mesure d'audience, publicité, contenus externes.
 - Bouton « Cookies » flottant et lien « Gérer les cookies » pour changer d'avis à tout moment.
 - En cas de retrait du consentement, les cookies concernés sont supprimés et la page est rechargée.
-- Les vidéos YouTube et cartes Google Maps bloquées affichent un encart « Autoriser et afficher ».
+- Les vidéos YouTube et Vimeo et les cartes Google Maps bloquées affichent un encart « Autoriser et afficher ».
+- Compatible Google Consent Mode v2 : les signaux de consentement sont envoyés à Google Analytics et Google Ads.
 - Accessible au clavier, compatible mode sombre.
 - Disponible en français et en anglais.
 
@@ -64,7 +65,7 @@ window.KitConsentConfig = {
 #### Avec npm (React, Vue, Svelte, Astro, Next.js…)
 
 ```bash
-npm install github:nassih38/kit-legal-web#v1.2.0
+npm install github:nassih38/kit-legal-web#v1.3.0
 ```
 
 ```js
@@ -131,25 +132,47 @@ document.addEventListener('kitconsent:change', (e) => console.log(e.detail.choix
 | `politiqueUrl` | aucun | Lien « En savoir plus » |
 | `couleur` | `#1f3fbf` | Couleur des boutons |
 | `langue` | `"fr"` | Langue des textes du bandeau : `"fr"` ou `"en"` |
-| `categories` | `[]` | Catégories soumises au consentement (`id`, `nom`, `description`, `cookies`) |
+| `categories` | `[]` | Catégories soumises au consentement (`id`, `nom`, `description`, `cookies`, `google`) |
 | `dureeJours` | `182` | Durée de conservation du choix |
 | `boutonFlottant` | `true` | Affiche le bouton « Cookies » |
 | `titre`, `texte`, `texteBouton` | textes par défaut | Personnalisation des textes |
 | `cleStockage` | `"kit-consent"` | Clé utilisée dans le `localStorage` |
+
+### Google Consent Mode v2
+
+Google exige les signaux du Consent Mode v2 pour utiliser Google Ads auprès des visiteurs européens. Ajoutez à chaque catégorie les signaux qu'elle autorise :
+
+```js
+categories: [
+  { id: 'mesure-audience', nom: "Mesure d'audience", cookies: ['_ga'], google: ['analytics_storage'] },
+  { id: 'publicite', nom: 'Publicité', cookies: ['_gcl'], google: ['ad_storage', 'ad_user_data', 'ad_personalization'] }
+]
+```
+
+Le bandeau envoie `consent default` (tout refusé), puis `consent update` selon les choix du visiteur, **avant** d'activer les balises Google bloquées. Le générateur ajoute ces signaux tout seul quand vous cochez Google Analytics ou Google Ads.
+
+Les balises Google restent bloquées jusqu'au consentement (mode « basique »), ce qui correspond à la position de la CNIL.
+
+## Services pris en charge par le générateur
+
+Google Analytics, Matomo, Microsoft Clarity, Hotjar, Pixel Meta (Facebook), Google Ads, LinkedIn Insight Tag, vidéos YouTube et Vimeo, Google Maps. Pour un autre service, ajoutez `type="text/plain"` et `data-consent="<catégorie>"` à sa balise.
 
 ## Développement
 
 Le kit n'a aucune dépendance. Pour le développer, il faut Node.js :
 
 ```bash
-npm install     # installe terser, pour la version minifiée
-node build.js
+npm install                       # outils de développement (terser, Playwright)
+npx playwright install chromium   # navigateur pour les tests
+node build.js                     # assemble index.html, kit-consent.js et kit-consent.min.js
+npm test                          # lance les tests
 ```
 
 - `src/kit-consent.js` : le bandeau (ES5, compatible avec les vieux navigateurs)
 - `src/app.html` : le générateur
 - `build.js` : insère le bandeau dans le générateur et produit `index.html`, `kit-consent.js` et `kit-consent.min.js` à la racine
 - `kit-consent.d.ts` : les types TypeScript
+- `test/` : les tests automatiques, lancés sur GitHub à chaque modification
 
 Ouvrez ensuite `index.html` dans un navigateur. La page `exemples/site-exemple.html` montre une intégration complète.
 

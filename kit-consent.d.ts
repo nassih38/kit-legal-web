@@ -13,6 +13,11 @@ declare namespace KitConsent {
     description?: string;
     /** Préfixes des cookies à supprimer si l'utilisateur refuse (ex. ["_ga"]). */
     cookies?: string[];
+    /**
+     * Signaux du Google Consent Mode v2 accordés quand la catégorie est acceptée
+     * (ex. ["analytics_storage"] ou ["ad_storage", "ad_user_data", "ad_personalization"]).
+     */
+    google?: GoogleConsentType[];
   }
 
   interface KitConsentConfig {
@@ -40,6 +45,15 @@ declare namespace KitConsent {
     texte?: string;
   }
 
+  type GoogleConsentType =
+    | 'ad_storage'
+    | 'ad_user_data'
+    | 'ad_personalization'
+    | 'analytics_storage'
+    | 'functionality_storage'
+    | 'personalization_storage'
+    | 'security_storage';
+
   type KitConsentChoix = Record<string, boolean>;
 
   interface KitConsentApi {
@@ -65,6 +79,7 @@ export = KitConsent;
 
 declare global {
   interface Window {
+    dataLayer?: unknown[];
     KitConsent?: KitConsent.KitConsentApi;
     KitConsentConfig?: KitConsent.KitConsentConfig;
   }

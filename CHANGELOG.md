@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.3.0 — 2026-12-15
+
+- Google Consent Mode v2 : nouvelle option `google` par catégorie. Le bandeau envoie `consent default` puis `consent update` avant d'activer les balises Google. Le générateur l'ajoute tout seul pour Google Analytics et Google Ads.
+- Nouveaux services dans le générateur : Microsoft Clarity, Hotjar, LinkedIn Insight Tag et vidéos Vimeo, avec leurs balises bloquées et leur mention dans la politique de confidentialité.
+- Tests automatiques (bandeau, générateur, installation npm) lancés sur GitHub à chaque modification.
+
 ## 1.2.0 — 2026-12-14
 
 - Installable avec npm directement depuis GitHub : `npm install github:nassih38/kit-legal-web#v1.2.0`, puis `import KitConsent from 'kit-legal-web'`.
