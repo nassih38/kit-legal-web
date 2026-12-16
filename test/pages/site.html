@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Site de test</title></head>
+<body>
+  <h1>Site de test</h1>
+  <a href="#" id="gerer" data-kc-ouvrir>Gérer les cookies</a>
+  <iframe data-consent="contenus-tiers" data-src="about:blank" title="Contenu externe"></iframe>
+  <!-- Balise de mesure d'audience bloquée : elle note son passage dans dataLayer -->
+  <script type="text/plain" data-consent="mesure-audience">
+    window.statsChargees = true;
+    document.cookie = '_stat=1; path=/';
+    window.dataLayer.push({ evenement: 'balise-activee' });
+  </script>
+  <script>
+    window.KitConsentConfig = {
+      nomSite: 'Site de test',
+      categories: [
+        { id: 'mesure-audience', nom: "Mesure d'audience", cookies: ['_stat'], google: ['analytics_storage'] },
+        { id: 'contenus-tiers', nom: 'Contenus externes' }
+      ]
+    };
+  </script>
+  <script src="/kit-consent.js"></script>
+</body>
+</html>

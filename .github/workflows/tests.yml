@@ -1,0 +1,28 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer les outils de développement
+        run: npm install
+      - name: Installer Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Assembler
+        run: node build.js
+      - name: Vérifier que les fichiers générés sont à jour
+        run: git diff --exit-code -- index.html kit-consent.js kit-consent.min.js
+      - name: Lancer les tests
+        run: npm test

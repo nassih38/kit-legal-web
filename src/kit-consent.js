@@ -11,7 +11,7 @@
 })(typeof window !== 'undefined' ? window : this, function (w) {
   'use strict';
 
-  var VERSION_LIB = '1.2.0';
+  var VERSION_LIB = '1.3.0';
 
   // Rendu côté serveur (Next.js, Nuxt…) : pas de navigateur, on renvoie une API inerte.
   if (!w || !w.document) {
@@ -124,7 +124,39 @@
 
   // Scripts bloqués : balise script avec type="text/plain" et data-consent="mesure-audience"
   // Contenus bloqués : iframe avec data-consent="contenus-tiers" et data-src="…" (au lieu de src)
+  /* ---------- Google Consent Mode v2 ---------- */
+
+  // Une catégorie peut déclarer les signaux Google qu'elle autorise, par exemple
+  // { id: 'mesure-audience', google: ['analytics_storage'] }. Le bandeau envoie alors
+  // « default » (tout refusé) puis « update » selon les choix, avant d'activer les balises.
+  var defautGoogleEnvoye = false;
+
+  function typesGoogle() {
+    var types = [];
+    CATS.forEach(function (c) {
+      (c.google || []).forEach(function (t) { if (types.indexOf(t) < 0) types.push(t); });
+    });
+    return types;
+  }
+
+  function gtagConsent(action, choix) {
+    var types = typesGoogle();
+    if (!types.length) return;
+    var signaux = {};
+    types.forEach(function (t) {
+      var accorde = !!choix && CATS.some(function (c) {
+        return choix[c.id] && (c.google || []).indexOf(t) >= 0;
+      });
+      signaux[t] = accorde ? 'granted' : 'denied';
+    });
+    w.dataLayer = w.dataLayer || [];
+    // gtag.js attend un objet « arguments », pas un tableau.
+    (function () { w.dataLayer.push(arguments); })('consent', action, signaux);
+  }
+
   function appliquer(choix) {
+    if (!defautGoogleEnvoye) { defautGoogleEnvoye = true; gtagConsent('default', null); }
+    gtagConsent('update', choix);
     var scripts = d.querySelectorAll('script[type="text/plain"][data-consent]');
     Array.prototype.forEach.call(scripts, function (s) {
       if (!choix[s.getAttribute('data-consent')] || s.getAttribute('data-kc-actif')) return;
